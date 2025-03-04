@@ -129,7 +129,8 @@ pops <- pops %>%
 ## Gender
 gender_breakdown <- pops %>%
   filter(
-    hscp_locality == LOCALITY,
+    hscp_locality == "Partnership Total",
+    hscp2019name == HSCP,
     year == max(year)
   ) %>%
   select(sex, total_pop) %>%
@@ -141,7 +142,8 @@ gender_breakdown <- pops %>%
 ## Age & Gender
 pop_breakdown <- pops %>%
   filter(
-    hscp_locality == LOCALITY,
+    hscp_locality == "Partnership Total",
+    hscp2019name == HSCP,
     year == max(year)
   ) %>%
   select(-year, -hscp_locality, -total_pop, -hscp2019name, -Pop65Plus) %>%
@@ -263,7 +265,8 @@ hist_pop_change <- ggplot(
 
 ## Trend up to present year
 locality_pop_trend <- pops %>%
-  filter(hscp_locality == LOCALITY) %>%
+  filter(hscp_locality == "Partnership Total",
+         hscp2019name == HSCP) %>%
   group_by(year) %>%
   summarise(pop = sum(total_pop)) %>%
   ungroup()
@@ -326,8 +329,9 @@ locality_pop_proj <- hscp_pop_proj_weight %>%
   select(-value, -pop_change)
 
 
-pop_proj_dat <- locality_pop_proj %>%
-  filter(hscp_locality == LOCALITY) %>%
+pop_proj_dat <- hscp_pop_proj_weight %>%
+  select(-pop_change) %>%
+  filter(hscp2019name == HSCP) %>%
   group_by(year) %>%
   summarise(pop = sum(pop)) %>%
   ungroup()
@@ -495,7 +499,7 @@ rm(
 ##################### SECTION 5: Objects for summary table #######################
 
 ## Relevant lookups for creating the table objects
-HSCP <- as.character(filter(lookup, hscp_locality == LOCALITY)$hscp2019name)
+#HSCP <- as.character(filter(lookup, hscp_locality == LOCALITY)$hscp2019name)
 
 # Determine other localities based on LOCALITY object
 other_locs <- lookup %>%
