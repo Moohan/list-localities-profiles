@@ -6,7 +6,7 @@
 library(reshape2)
 
 # Source in global functions/themes script
-# source("Master RMarkdown Document & Render Code/Global Script.R")
+source("Master RMarkdown Document & Render Code/Global Script.R")
 
 # lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
 
@@ -110,7 +110,7 @@ rm(simd_2020_all, simd_2020_dom, simd_2016_all, simd_2016_dom)
 # calculate the percent of the population within each deprivation quintile
 simd_perc_breakdown <- pop_data %>%
   mutate(simd2020v2_sc_quintile = as.factor(simd2020v2_sc_quintile)) %>%
-  filter(hscp_locality == LOCALITY) %>%
+  filter(hscp2019name == HSCP) %>%
   group_by(simd2020v2_sc_quintile, .drop = FALSE) %>%
   summarise(pop = sum(total_pop)) %>%
   mutate(
@@ -141,7 +141,7 @@ zones <- read_sf(path(
 zones <- merge(zones, lookup_dz, by = "datazone2011")
 
 # subset for Locality
-zones <- subset(zones, hscp_locality == LOCALITY)
+zones <- subset(zones, hscp2019name == HSCP)
 
 # Get latitude and longitude co-ordinates for each datazone, find min and max.
 zones_coord <-
@@ -453,7 +453,8 @@ simd_diff_overall <- simd_16_20_dom %>%
 lookup <- read_in_localities()
 
 ## Relevant lookups for creating the table objects
-HSCP <- as.character(filter(lookup, hscp_locality == LOCALITY)$hscp2019name)
+#HSCP <- as.character(filter(lookup, hscp_locality == LOCALITY)$hscp2019name)
+loc <- as.character(filter(lookup, hscp2019name == HSCP)$hscp_locality)
 
 # Determine other localities based on LOCALITY object
 other_locs <- lookup %>%
