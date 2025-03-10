@@ -9,12 +9,9 @@
 
 ############# 1) PACKAGES, DIRECTORY, LOOKUPS, DATA IMPORT + CLEANING #############
 
-# Determine locality (for testing only)
-# LOCALITY <- "Falkirk West"
-# LOCALITY <- "Stirling City with the Eastern Villages Bridge of Allan and Dunblane"
-# LOCALITY <- "Mid-Argyll, Kintyre and Islay"
-# LOCALITY <- "City of Dunfermline"
-# LOCALITY <- "Barra"
+# Determine HSCP
+
+#HSCP <- "Moray"
 
 # Set year of data extracts for folder
 ext_year <- 2025
@@ -34,8 +31,8 @@ trend_years <- 10
 lookup <- read_in_localities()
 
 # Determine HSCP and HB based on Loc
-HSCP <- as.character(filter(lookup, hscp_locality == LOCALITY)$hscp2019name)
-HB <- as.character(filter(lookup, hscp_locality == LOCALITY)$hb2019name)
+#HSCP <- as.character(filter(lookup, hscp_locality == LOCALITY)$hscp2019name)
+HB <- as.character(filter(lookup, hscp2019name == HSCP)$hb2019name)
 
 # Determine other localities based on LOCALITY object
 other_locs <- lookup %>%
@@ -231,7 +228,7 @@ alcohol_hosp_time_trend
 
 ## Bar chart
 alcohol_hosp_bar <- alcohol_hosp %>%
-  scotpho_bar_chart(
+  scotpho_bar_chart_HSCP(
     data = .,
     chart_title = paste0(
       "Alcohol-related Hospital Admissions by Area, ",
@@ -316,7 +313,7 @@ alcohol_deaths_time_trend
 
 ## Bar chart
 alcohol_deaths_bar <- alcohol_deaths %>%
-  scotpho_bar_chart(
+  scotpho_bar_chart_HSCP(
     data = .,
     chart_title = paste0(
       "Alcohol-specific Deaths by Area, ",
@@ -402,7 +399,7 @@ bowel_screening_time_trend
 
 ## Bar chart
 bowel_screening_bar <- bowel_screening %>%
-  scotpho_bar_chart(
+  scotpho_bar_chart_HSCP(
     data = .,
     chart_title = paste0(
       "Bowel Screening Uptake by Area, ",
