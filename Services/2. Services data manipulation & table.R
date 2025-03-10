@@ -32,7 +32,7 @@ lookup <- read_in_localities(dz_level = TRUE)
 lookup2 <- read_in_localities()
 
 ## Determine HSCP
-HSCP <- as.character(filter(lookup2, hscp_locality == LOCALITY)$hscp2019name)
+#HSCP <- as.character(filter(lookup2, hscp_locality == LOCALITY)$hscp2019name)
 
 # Get number of localities in HSCP
 n_loc <- count_localities(lookup2, HSCP)
@@ -173,7 +173,7 @@ other_care_type <- care_homes %>%
   filter(subtype != "Older People") %>%
   mutate(postcode = gsub(" ", "", service_postcode, fixed = TRUE)) %>%
   left_join(postcode_lkp, by = "postcode") %>%
-  filter(hscp_locality == LOCALITY)
+  filter(hscp2019name == HSCP)
 
 # Create table
 services_tibble <- tibble(
