@@ -39,8 +39,8 @@ max_fy <- "2024/25" # TODO Change this to be dynamic and move to general!
 
 localities <- read_in_localities()
 
-HSCP <- as.character(filter(localities, hscp_locality == LOCALITY)$hscp2019name)
-HB <- as.character(filter(localities, hscp_locality == LOCALITY)$hb2019name)
+#HSCP <- as.character(filter(localities, hscp_locality == LOCALITY)$hscp2019name)
+HB <- as.character(filter(localities, hscp2019name == HSCP)$hb2019name)
 
 # Determine other localities based on LOCALITY object
 other_locs <- localities %>%
@@ -89,31 +89,43 @@ pops <- populations %>%
     total_pop
   ) %>%
   mutate(financial_year = paste0(year, "/", substr(year + 1, 3, 4))) %>%
-  group_by(financial_year, year, hb2019name, hscp2019name, hscp_locality) %>%
+  group_by(financial_year, year, hb2019name, hscp2019name,hscp_locality) %>%
   summarise(across(everything(), sum)) %>%
-  ungroup()
-
+  ungroup()%>%
+  pivot_longer("Pop0_17":"total_pop", names_to = "age_group", values_to = "pop") %>%
+  mutate(age_group = case_when(
+    age_group == "Pop0_17" ~ "0 - 17",
+    age_group == "Pop18_44" ~ "18 - 44",
+    age_group == "Pop45_64" ~ "45 - 64",
+    age_group == "Pop65_74" ~ "65 - 74",
+    age_group == "Pop75Plus" ~ "75+",
+    age_group == "Pop65Plus" ~ "65+",
+    age_group == "total_pop" ~ "Total"
+  ))
 
 # Aggregate and add partnership + HB + Scotland totals
 
 pop_areas <- pops %>%
-  filter(hscp_locality == LOCALITY) %>%
-  select(-hb2019name, -hscp2019name) %>%
-  rename(location = hscp_locality) %>%
+  filter(hscp2019name == HSCP) %>%
+  select(-hb2019name) %>%
+  group_by(financial_year, year, hscp2019name) %>%
+  summarise_all(sum) %>%
+  ungroup() |> 
+  rename(location = hscp2019name) %>%
   # Add a partnership total
-  bind_rows(
-    pops %>%
-      select(-hscp_locality, -hb2019name) %>%
-      filter(hscp2019name == HSCP) %>%
-      group_by(financial_year, year, hscp2019name) %>%
-      summarise(across(everything(), sum)) %>%
-      ungroup() %>%
-      rename(location = hscp2019name)
-  ) %>%
+  #bind_rows(
+  #  pops %>%
+  #    select(-hscp_locality, -hb2019name) %>%
+  #    filter(hscp2019name == HSCP) %>%
+  #    group_by(financial_year, year, hscp2019name) %>%
+  #    summarise(across(everything(), sum)) %>%
+  #    ungroup() %>%
+  #    rename(location = hscp2019name)
+  #) %>%
   # Add HB total
   bind_rows(
     pops %>%
-      select(-hscp_locality, -hscp2019name) %>%
+      select(-hscp2019name) %>%
       filter(hb2019name == HB) %>%
       group_by(financial_year, year, hb2019name) %>%
       summarise(across(everything(), sum)) %>%
@@ -123,7 +135,7 @@ pop_areas <- pops %>%
   # Add a Scotland total
   bind_rows(
     pops %>%
-      select(-hscp_locality, -hscp2019name, -hb2019name) %>%
+      select(-hscp2019name, -hb2019name) %>%
       group_by(financial_year, year) %>%
       summarise(across(everything(), sum)) %>%
       ungroup() %>%
@@ -166,16 +178,16 @@ loc_pop <- pops %>%
   )
 
 # populations for age group charts
-loc_pop_age1 <- loc_pop %>%
+hscp_pop_age1 <- hscp_pop %>%
   filter(
-    hscp_locality == LOCALITY,
+    hscp2019name == HSCP,
     age_group %in% c("0 - 17", "18 - 44", "45 - 64", "65 - 74", "75+")
   )
 
 # pop for MH emergency admissions age group chart
-loc_pop_age2 <- loc_pop %>%
+hscp_pop_age2 <- hscp_pop %>%
   filter(
-    hscp_locality == LOCALITY,
+    hscp2019name == HSCP,
     age_group %in% c("0 - 17", "18 - 44", "45 - 64", "65+")
   )
 
@@ -189,9 +201,9 @@ pop_areas_65plus <- pop_areas %>%
 
 # populations for other localities in the HSCP (for summary table only) - all ages
 pops_other_locs <- inner_join(
-  loc_pop,
+  loc_pops,
   other_locs,
-  by = join_by(hscp2019name, hscp_locality)
+  by = join_by(hscp2019name,hscp_locality)
 ) %>%
   filter(
     age_group == "Total",
@@ -201,7 +213,7 @@ pops_other_locs <- inner_join(
 
 # populations for other localities in the HSCP (for summary table only) - 65+
 pops_other_locs_65plus <- inner_join(
-  loc_pop,
+  loc_pops,
   other_locs,
   by = join_by(
     hscp2019name,
@@ -221,13 +233,13 @@ pops_other_locs_65plus <- inner_join(
 # For this function to work, the main variable of the data (ex: number of admissions) must be renamed "n"
 
 aggregate_usc_area_data <- function(data) {
-  pts_locality <- data %>%
-    filter(hscp_locality == LOCALITY) %>%
-    mutate(location = hscp_locality) %>%
-    group_by(financial_year, location) %>%
-    summarise(n = sum(n)) %>%
-    ungroup() %>%
-    mutate(area_type = "Locality")
+ # pts_locality <- data %>%
+  #  filter(hscp_locality == LOCALITY) %>%
+  #  mutate(location = hscp_locality) %>%
+  #  group_by(financial_year, location) %>%
+  #  summarise(n = sum(n)) %>%
+  #  ungroup() %>%
+  #  mutate(area_type = "Locality")
 
   pts_hscp <- data %>%
     filter(hscp2019name == HSCP) %>%
@@ -375,13 +387,13 @@ emergency_adm <- read_parquet(paste0(
 
 # Plotting by age
 emergency_adm_age <- emergency_adm %>%
-  filter(hscp_locality == LOCALITY) %>%
+  filter(hscp2019name == HSCP) |> 
   drop_na(age_group) %>%
   group_by(financial_year, age_group) %>%
   summarise(adm = sum(admissions)) %>%
   ungroup() %>%
   left_join(
-    loc_pop_age1,
+    hscp_pop_age1,
     by = join_by(financial_year, age_group)
   ) %>%
   mutate(data = round_half_up(adm / pop * 100000)) %>%
@@ -424,19 +436,19 @@ max_year_ea <- max(emergency_adm_areas$financial_year)
 first_fy_rate <- filter(
   emergency_adm_areas,
   financial_year == min(financial_year),
-  location == LOCALITY,
-  area_type == "Locality"
+  location == HSCP,
+  area_type == "HSCP"
 )$data
 
-latest_emergency_adm_loc <- emergency_adm_areas %>%
-  filter(
-    location == LOCALITY,
-    year == max(year, na.rm = TRUE)
-  ) %>%
-  mutate(formatted_data = format(data, big.mark = ","))
+#latest_emergency_adm_loc <- emergency_adm_areas %>%
+#  filter(
+#    location == LOCALITY,
+ #   year == max(year, na.rm = TRUE)
+ # ) %>%
+ # mutate(formatted_data = format(data, big.mark = ","))
 
-latest_emergency_adm_loc1 <- latest_emergency_adm_loc %>% pull(formatted_data)
-latest_emergency_adm_loc2 <- latest_emergency_adm_loc %>% pull(data)
+#latest_emergency_adm_loc1 <- latest_emergency_adm_loc %>% pull(formatted_data)
+#latest_emergency_adm_loc2 <- latest_emergency_adm_loc %>% pull(data)
 
 percent_rate_change <- percent_change_calc(
   latest_emergency_adm_loc2,
