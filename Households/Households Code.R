@@ -30,7 +30,7 @@ ext_year <- 2025
 #lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
 
 # Read in Global Script for RMarkdown (For testing only)
-#source("Master RMarkdown Document & Render Code/Global Script.R")
+# source("Master RMarkdown Document & Render Code/Global Script.R")
 
 # Set locality (for testing only)
 #LOCALITY <- "Inverness"
@@ -288,7 +288,7 @@ perc_houses_FH <- format_number_for_text(
 lookup2 <- read_in_localities(dz_level = FALSE)
 
 # Determine HSCP
-#HSCP <- as.character(filter(lookup2, hscp_locality == LOCALITY)$hscp2019name)
+# HSCP <- as.character(filter(lookup2, hscp_locality == LOCALITY)$hscp2019name)
 
 # Determine other localities based on LOCALITY object
 other_locs <- lookup2 %>%
