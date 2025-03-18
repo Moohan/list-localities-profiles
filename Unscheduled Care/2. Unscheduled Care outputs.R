@@ -39,7 +39,7 @@ max_fy <- "2024/25" # TODO Change this to be dynamic and move to general!
 
 localities <- read_in_localities()
 
-#HSCP <- as.character(filter(localities, hscp_locality == LOCALITY)$hscp2019name)
+# HSCP <- as.character(filter(localities, hscp_locality == LOCALITY)$hscp2019name)
 HB <- as.character(filter(localities, hscp2019name == HSCP)$hb2019name)
 
 # Determine other localities based on LOCALITY object
@@ -89,9 +89,9 @@ pops <- populations %>%
     total_pop
   ) %>%
   mutate(financial_year = paste0(year, "/", substr(year + 1, 3, 4))) %>%
-  group_by(financial_year, year, hb2019name, hscp2019name,hscp_locality) %>%
+  group_by(financial_year, year, hb2019name, hscp2019name, hscp_locality) %>%
   summarise(across(everything(), sum)) %>%
-  ungroup()%>%
+  ungroup() %>%
   pivot_longer("Pop0_17":"total_pop", names_to = "age_group", values_to = "pop") %>%
   mutate(age_group = case_when(
     age_group == "Pop0_17" ~ "0 - 17",
@@ -110,10 +110,10 @@ pop_areas <- pops %>%
   select(-hb2019name) %>%
   group_by(financial_year, year, hscp2019name) %>%
   summarise_all(sum) %>%
-  ungroup() |> 
+  ungroup() |>
   rename(location = hscp2019name) %>%
   # Add a partnership total
-  #bind_rows(
+  # bind_rows(
   #  pops %>%
   #    select(-hscp_locality, -hb2019name) %>%
   #    filter(hscp2019name == HSCP) %>%
@@ -121,17 +121,17 @@ pop_areas <- pops %>%
   #    summarise(across(everything(), sum)) %>%
   #    ungroup() %>%
   #    rename(location = hscp2019name)
-  #) %>%
+  # ) %>%
   # Add HB total
-bind_rows(
-  pops %>%
-    select(-hscp2019name) %>%
-    filter(hb2019name == HB) %>%
-    group_by(financial_year, year, hb2019name) %>%
-    summarise(across(everything(), sum)) %>%
-    ungroup() %>%
-    rename(location = hb2019name)
-) %>%
+  bind_rows(
+    pops %>%
+      select(-hscp2019name) %>%
+      filter(hb2019name == HB) %>%
+      group_by(financial_year, year, hb2019name) %>%
+      summarise(across(everything(), sum)) %>%
+      ungroup() %>%
+      rename(location = hb2019name)
+  ) %>%
   # Add a Scotland total
   bind_rows(
     pops %>%
@@ -203,7 +203,7 @@ pop_areas_65plus <- pop_areas %>%
 pops_other_locs <- inner_join(
   loc_pops,
   other_locs,
-  by = join_by(hscp2019name,hscp_locality)
+  by = join_by(hscp2019name, hscp_locality)
 ) %>%
   filter(
     age_group == "Total",
@@ -240,7 +240,7 @@ aggregate_usc_area_data <- function(data) {
   #  summarise(n = sum(n)) %>%
   #  ungroup() %>%
   #  mutate(area_type = "Locality")
-  
+
   pts_hscp <- data %>%
     filter(hscp2019name == HSCP) %>%
     mutate(location = hscp2019name) %>%
@@ -248,7 +248,7 @@ aggregate_usc_area_data <- function(data) {
     summarise(n = sum(n)) %>%
     ungroup() %>%
     mutate(area_type = "HSCP")
-  
+
   pts_hb <- data %>%
     left_join(
       select(localities, hscp_locality, hb2019name),
@@ -260,7 +260,7 @@ aggregate_usc_area_data <- function(data) {
     summarise(n = sum(n)) %>%
     ungroup() %>%
     mutate(area_type = "HB")
-  
+
   pts_scot <- data %>%
     group_by(financial_year) %>%
     summarise(n = sum(n)) %>%
@@ -387,7 +387,7 @@ emergency_adm <- read_parquet(paste0(
 
 # Plotting by age
 emergency_adm_age <- emergency_adm %>%
-  filter(hscp2019name == HSCP) |> 
+  filter(hscp2019name == HSCP) |>
   drop_na(age_group) %>%
   group_by(financial_year, age_group) %>%
   summarise(adm = sum(admissions)) %>%
@@ -440,15 +440,15 @@ first_fy_rate <- filter(
   area_type == "HSCP"
 )$data
 
-#latest_emergency_adm_loc <- emergency_adm_areas %>%
+# latest_emergency_adm_loc <- emergency_adm_areas %>%
 #  filter(
 #    location == LOCALITY,
 #   year == max(year, na.rm = TRUE)
 # ) %>%
 # mutate(formatted_data = format(data, big.mark = ","))
 
-#latest_emergency_adm_loc1 <- latest_emergency_adm_loc %>% pull(formatted_data)
-#latest_emergency_adm_loc2 <- latest_emergency_adm_loc %>% pull(data)
+# latest_emergency_adm_loc1 <- latest_emergency_adm_loc %>% pull(formatted_data)
+# latest_emergency_adm_loc2 <- latest_emergency_adm_loc %>% pull(data)
 
 percent_rate_change <- percent_change_calc(
   latest_emergency_adm_loc2,
@@ -642,14 +642,14 @@ first_fy_rate_ubd <- filter(
   area_type == "Locality"
 )$data
 
-#latest_bed_days_loc <- bed_days_areas %>%
+# latest_bed_days_loc <- bed_days_areas %>%
 #  filter(location == LOCALITY, year == max(year)) %>%
 #  mutate(formatted_data = format(data, big.mark = ","))
-#latest_bed_days_loc1 <- latest_bed_days_loc %>% pull(formatted_data)
-#latest_bed_days_loc2 <- latest_bed_days_loc %>% pull(data)
+# latest_bed_days_loc1 <- latest_bed_days_loc %>% pull(formatted_data)
+# latest_bed_days_loc2 <- latest_bed_days_loc %>% pull(data)
 
-#rate_change_ubd <- percent_change_calc(latest_bed_days_loc2, first_fy_rate_ubd)
-#word_change_ubd <- word_change_calc(latest_bed_days_loc2, first_fy_rate_ubd)
+# rate_change_ubd <- percent_change_calc(latest_bed_days_loc2, first_fy_rate_ubd)
+# word_change_ubd <- word_change_calc(latest_bed_days_loc2, first_fy_rate_ubd)
 # HSCP
 first_fy_hscp_ubd <- filter(
   bed_days_areas,
@@ -893,7 +893,7 @@ min_word_change_beds_mh <- word_change_calc(
 max_year_bd_mh_areas <- max(bed_days_mh_areas$financial_year)
 min_year_bd_mh_areas <- min(bed_days_mh_areas$financial_year)
 
-#latest_bed_days_mh_loc <- bed_days_mh_areas %>%
+# latest_bed_days_mh_loc <- bed_days_mh_areas %>%
 #  filter(
 #    location == LOCALITY,
 #    year == max(year)
@@ -908,7 +908,7 @@ latest_bed_days_mh_loc1 <- ifelse(
   latest_bed_days_mh_loc1
 )
 
-#first_bed_days_mh_loc <- bed_days_mh_areas %>%
+# first_bed_days_mh_loc <- bed_days_mh_areas %>%
 #  filter(
 #    location == LOCALITY,
 #    year == min(year)
@@ -1145,15 +1145,15 @@ first_fy_rate_ae_areas <- filter(
   area_type == "Locality"
 )$data
 
-#latest_ae_att_loc <- ae_att_areas %>%
+# latest_ae_att_loc <- ae_att_areas %>%
 #  filter(
 #    location == LOCALITY,
 #    year == max(year)
 #  ) %>%
 # mutate(formatted_data = format(data, big.mark = ","))
 
-#latest_ae_att_loc1 <- latest_ae_att_loc %>% pull(formatted_data)
-#latest_ae_att_loc2 <- latest_ae_att_loc %>% pull(data)
+# latest_ae_att_loc1 <- latest_ae_att_loc %>% pull(formatted_data)
+# latest_ae_att_loc2 <- latest_ae_att_loc %>% pull(data)
 
 percent_rate_change_ae_areas <- percent_change_calc(
   latest_ae_att_loc2,
@@ -1286,25 +1286,25 @@ DD_loc_ts <- area_trend_usc(
 min_year_dd <- min(delayed_disch_areas$financial_year)
 max_year_dd <- max(delayed_disch_areas$financial_year)
 
-#latest_dd_loc <- delayed_disch_areas %>%
+# latest_dd_loc <- delayed_disch_areas %>%
 #  filter(
 #    location == LOCALITY,
 #   year == max(year)
 # ) %>%
 #  mutate(formatted_data = format(data, big.mark = ","))
 
-#latest_dd_loc1 <- latest_dd_loc %>% pull(formatted_data)
-#latest_dd_loc2 <- latest_dd_loc %>% pull(data)
+# latest_dd_loc1 <- latest_dd_loc %>% pull(formatted_data)
+# latest_dd_loc2 <- latest_dd_loc %>% pull(data)
 
-#first_dd_loc <- delayed_disch_areas %>%
+# first_dd_loc <- delayed_disch_areas %>%
 # filter(
 #    location == LOCALITY,
 #   year == min(year)
 # ) %>%
 # pull(data)
 
-#percent_rate_change_dd_loc <- percent_change_calc(latest_dd_loc2, first_dd_loc)
-#word_change_rate_dd_loc <- word_change_calc(latest_dd_loc2, first_dd_loc)
+# percent_rate_change_dd_loc <- percent_change_calc(latest_dd_loc2, first_dd_loc)
+# word_change_rate_dd_loc <- word_change_calc(latest_dd_loc2, first_dd_loc)
 
 
 hscp_dd <- delayed_disch_areas %>%
@@ -1415,17 +1415,17 @@ Falls_loc_ts <- area_trend_usc(
 min_year_falls <- min(falls_areas$financial_year)
 max_year_falls <- max(falls_areas$financial_year)
 
-#latest_falls_loc <- falls_areas %>%
+# latest_falls_loc <- falls_areas %>%
 #  filter(
 #    location == LOCALITY,
 #    year == max(year)
 #  ) %>%
 #  mutate(formatted_data = format(data, big.mark = ","))
 
-#latest_falls_loc1 <- latest_falls_loc %>% pull(formatted_data)
-#latest_falls_loc2 <- latest_falls_loc %>% pull(data)
+# latest_falls_loc1 <- latest_falls_loc %>% pull(formatted_data)
+# latest_falls_loc2 <- latest_falls_loc %>% pull(data)
 
-#first_falls_loc <- falls_areas %>%
+# first_falls_loc <- falls_areas %>%
 #  filter(
 #    location == LOCALITY,
 #    year == min(year)
@@ -1640,21 +1640,21 @@ word_change_rate_re_age_min <- word_change_calc(
 min_year_re_area <- min(readmissions_areas$financial_year)
 max_year_re_area <- max(readmissions_areas$financial_year)
 
-#first_read_loc <- readmissions_areas %>%
+# first_read_loc <- readmissions_areas %>%
 # filter(
 #   location == LOCALITY,
 #   year == min(year)
 # )
 
-#first_read_loc1 <- first_read_loc %>% pull(data)
+# first_read_loc1 <- first_read_loc %>% pull(data)
 
-#latest_read_loc <- readmissions_areas %>%
+# latest_read_loc <- readmissions_areas %>%
 #  filter(
 #    location == LOCALITY,
 #   year == max(year)
 # )
 #
-#latest_read_loc1 <- latest_read_loc %>% pull(data)
+# latest_read_loc1 <- latest_read_loc %>% pull(data)
 
 latest_read_loc1 <- latest_read_loc %>% pull(data)
 
@@ -1887,7 +1887,7 @@ max_year_ppa_areas <- max(ppa_areas$financial_year)
 min_year_ppa_areas <- min(ppa_areas$financial_year)
 
 
-#latest_ppa_loc <- ppa_areas %>%
+# latest_ppa_loc <- ppa_areas %>%
 #  filter(
 #    location == LOCALITY,
 #    year == max(year) | year == min(year)
