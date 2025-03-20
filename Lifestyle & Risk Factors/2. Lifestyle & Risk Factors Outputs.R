@@ -10,16 +10,16 @@
 ############# 1) PACKAGES, DIRECTORY, LOOKUPS, DATA IMPORT + CLEANING #############
 
 # Determine HSCP
-#HSCP <- "Moray"
+# HSCP <- "Moray"
 
 # Set year of data extracts for folder
 ext_year <- 2025
 
 # Set file path
-#lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
+# lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
 
 # Source in functions code
-#source("Master RMarkdown Document & Render Code/Global Script.R")
+# source("Master RMarkdown Document & Render Code/Global Script.R")
 
 # ScotPHO time trend will only be latest 10 years
 trend_years <- 10
