@@ -10,8 +10,7 @@
 ############# 1) PACKAGES, DIRECTORY, LOOKUPS, DATA IMPORT + CLEANING #############
 
 # Determine HSCP
-
-# HSCP <- "Moray"
+HSCP <- "Moray"
 
 # Set year of data extracts for folder
 ext_year <- 2025
@@ -32,7 +31,7 @@ lookup <- read_in_localities()
 
 # Determine HSCP and HB based on Loc
 # HSCP <- as.character(filter(lookup, hscp_locality == LOCALITY)$hscp2019name)
-HB <- as.character(filter(lookup, hscp2019name == HSCP)$hb2019name)
+HB <- unique(as.character(filter(lookup, hscp2019name == HSCP)$hb2019name))
 
 # Determine other localities based on LOCALITY object
 other_locs <- lookup %>%
