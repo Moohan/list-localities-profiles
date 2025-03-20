@@ -10,7 +10,7 @@
 ############# 1) PACKAGES, DIRECTORY, LOOKUPS, DATA IMPORT + CLEANING #############
 
 # Determine HSCP
-HSCP <- "Moray"
+#HSCP <- "Moray"
 
 # Set year of data extracts for folder
 ext_year <- 2025
