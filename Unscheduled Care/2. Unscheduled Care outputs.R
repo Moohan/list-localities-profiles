@@ -1559,13 +1559,6 @@ max_year_re_area <- max(readmissions_areas$financial_year)
 
 
 
-# latest_read_loc <- readmissions_areas %>%
-#  filter(
-#    location == LOCALITY,
-#   year == max(year)
-# )
-#
-# latest_read_loc1 <- latest_read_loc %>% pull(data)
 
 latest_read_loc1 <- latest_read_loc %>% pull(data)
 
