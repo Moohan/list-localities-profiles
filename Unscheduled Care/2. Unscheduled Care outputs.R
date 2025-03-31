@@ -1101,8 +1101,6 @@ first_fy_rate_ae_areas <- filter(
 )$data
 
 
-# latest_ae_att_loc1 <- latest_ae_att_loc %>% pull(formatted_data)
-# latest_ae_att_loc2 <- latest_ae_att_loc %>% pull(data)
 
 percent_rate_change_ae_areas <- percent_change_calc(
   latest_ae_att_loc2,
