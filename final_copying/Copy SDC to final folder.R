@@ -38,7 +38,7 @@ file_lookup <- tibble(
   hscp = str_extract(
     string = file_name,
     # Regular expression, the brackets create a 'capture group'
-    pattern = "^([A-Z].+?) - Locality Profile SDC highlight.xlsx$",
+    pattern = "^([A-Z].+?) - HSCP Profile SDC highlight.xlsx$",
     # We only want 'group 1' i.e. the bit in the brackets
     group = 1
   )
