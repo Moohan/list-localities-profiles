@@ -91,16 +91,22 @@ pops <- populations %>%
   group_by(financial_year, year, hb2019name, hscp2019name, hscp_locality) %>%
   summarise(across(everything(), sum)) %>%
   ungroup() %>%
-  pivot_longer("Pop0_17":"total_pop", names_to = "age_group", values_to = "pop") %>%
-  mutate(age_group = case_when(
-    age_group == "Pop0_17" ~ "0 - 17",
-    age_group == "Pop18_44" ~ "18 - 44",
-    age_group == "Pop45_64" ~ "45 - 64",
-    age_group == "Pop65_74" ~ "65 - 74",
-    age_group == "Pop75Plus" ~ "75+",
-    age_group == "Pop65Plus" ~ "65+",
-    age_group == "total_pop" ~ "Total"
-  ))
+  pivot_longer(
+    "Pop0_17":"total_pop",
+    names_to = "age_group",
+    values_to = "pop"
+  ) %>%
+  mutate(
+    age_group = case_when(
+      age_group == "Pop0_17" ~ "0 - 17",
+      age_group == "Pop18_44" ~ "18 - 44",
+      age_group == "Pop45_64" ~ "45 - 64",
+      age_group == "Pop65_74" ~ "65 - 74",
+      age_group == "Pop75Plus" ~ "75+",
+      age_group == "Pop65Plus" ~ "65+",
+      age_group == "total_pop" ~ "Total"
+    )
+  )
 
 # Aggregate and add partnership + HB + Scotland totals
 
@@ -1232,10 +1238,6 @@ DD_loc_ts <- area_trend_usc(
 # Objects for text and summary table
 min_year_dd <- min(delayed_disch_areas$financial_year)
 max_year_dd <- max(delayed_disch_areas$financial_year)
-
-
-
-
 
 
 hscp_dd <- delayed_disch_areas %>%
