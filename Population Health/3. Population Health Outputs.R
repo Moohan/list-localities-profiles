@@ -37,6 +37,14 @@ pop_health_data_dir <- path(
   glue("DATA {ext_year}")
 )
 
+pop_health_data_dir <- path(
+  lp_path,
+  "Population Health",
+  glue("DATA {ext_year}")
+)
+pop_health_data_dir_LE <- path(
+  "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/General Health/DATA 2024"
+)
 ### Geographical lookups and objects ----
 
 # Locality lookup
@@ -1121,6 +1129,7 @@ rm(
   ltc_pops_total_loc,
   loc.ltc.table,
   hscp.ltc.table,
+  top5ltc_loc,
   top5ltc_hscp,
   top5ltc_scot
 )
