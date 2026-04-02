@@ -14,7 +14,7 @@ library(phsstyles)
 # Set locality name object (with automatic wrapping)
 
 # Set other localities names
-other_loc_names <- paste(other_locs$hscp_locality, "Locality", sep = "\n") |>
+other_loc_names <- paste(other_locs$hscp_locality, sep = "\n") |>
   str_wrap(width = case_when(n_loc < 4 ~ 20, n_loc == 4 ~ 15, n_loc > 4 ~ 8))
 
 # Set HSCP name object
@@ -109,7 +109,7 @@ demographic_values <- tibble(
 
 colnames(demographic_values) <- c("Section", "Indicator", "Data Type", "Time Period", headings[-c(1, 2)])
 ```
-
+\newline
 ```{r housing}
 indicators <- c(
   "Total number of households",
@@ -217,7 +217,7 @@ lifestyle_values <- tibble(
 
 colnames(lifestyle_values) <- c("Section", "Indicator", "Data Type", "Time Period", headings[-c(1, 2)])
 ```
-
+\newline
 ```{r hospital_community_care}
 indicators <- c(
   "Emergency admissions per 100,000",
@@ -257,7 +257,7 @@ usc_values <- tibble(
 
 colnames(usc_values) <- c("Section", "Indicator", "Data Type", "Time Period", headings[-c(1, 2)])
 ```
-
+\newline
 ```{r hospital_mental_health}
 indicators <- c(
   "Psychiatric patient hospitalisations per 100,000",
