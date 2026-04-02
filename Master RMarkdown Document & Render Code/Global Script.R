@@ -587,7 +587,7 @@ scotpho_time_trend_HSCP <- function(
 ## Bar chart function for ScotPHO data ----
 
 # Creates a horizontal bar chart comparing the last time period of data across
-# all localities in a partnership, the HSCP, HB, and Scotland
+# the HSCP, HB, and Scotland
 # Data must first be cleaned using clean_scotpho_dat function
 
 # Arguments:

@@ -28,14 +28,6 @@ ext_year <- 2025
 # Locality lookup
 lookup <- read_in_localities(dz_level = TRUE)
 
-# Lookup without datazones
-lookup2 <- read_in_localities()
-
-## Determine HSCP
-
-# Get number of localities in HSCP
-n_loc <- count_localities(lookup2, HSCP)
-
 
 ###### 2. Read in services data ######
 

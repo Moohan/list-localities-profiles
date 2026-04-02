@@ -11,7 +11,7 @@ library(reshape2)
 # Source in global functions/themes script
 # source("Master RMarkdown Document & Render Code/Global Script.R")
 
-## Final document will loop through a list of localities
+## Final document will loop through a list of HSCPs
 # Create placeholder for for loop
 #LOCALITY <- "Inverness"
 #LOCALITY <- "Stirling City with the Eastern Villages Bridge of Allan and Dunblane"
@@ -502,7 +502,7 @@ rm(
 
 ## Relevant lookups for creating the table objects
 
-# Determine other localities based on LOCALITY object
+# Determine all localities within the current HSCP
 other_locs <- lookup %>%
   select(hscp_locality, hscp2019name) %>%
   filter(hscp2019name == HSCP, hscp_locality != LOCALITY) %>%
