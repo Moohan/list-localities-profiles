@@ -21,4 +21,4 @@ lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality
 output_dir <- path(lp_path, "Profiles Output")
 
 # Create Test Chapter
-create_testing_chapter(chapter_oi, LOCALITY, output_dir)
+create_testing_chapter(chapter_oi, HSCP, output_dir)
