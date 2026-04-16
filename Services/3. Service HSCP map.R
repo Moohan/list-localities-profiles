@@ -7,7 +7,7 @@
 # HSCP <- "Highland"
 
 ## Set file path
-# lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
+#lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
 
 ## Source in functions code (for testing only)
 # source("Master RMarkdown Document & Render Code/Global Script.R")
@@ -149,11 +149,9 @@ service_map_background <- get_basemap(
 service_map <- ggmap(service_map_background) +
   geom_sf(
     data = shp_hscp,
-    mapping = aes(
-      fill = hscp_local,
-      linewidth = border_thickness
-    ),
+    aes(fill = hscp_local),
     colour = "white",
+    linewidth = 0.3,  
     alpha = 0.4,
     inherit.aes = FALSE
   ) +
@@ -175,6 +173,8 @@ service_map <- ggmap(service_map_background) +
     linewidth = 0.8,
     inherit.aes = FALSE
   )
+
+
 
 # check if services markers exist for locality
 if (nrow(markers_gp) > 0) {
