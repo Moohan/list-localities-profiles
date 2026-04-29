@@ -35,7 +35,7 @@ if (LOCALITY %in% check_missing_data_scotpho(life_exp)$area_name) {
   cat("No data available for this locality")
 } else {
   life_exp_trend
-}
+#}
 
 figure_num <- figure_num + 1
 ```
