@@ -22,6 +22,8 @@
 
 \newpage
 
+\newpage
+
 ## Emergency Admissions
 
 Figure `r figure_num` presents the emergency admissions rate per 100,000 population in the `r LOCALITY` locality from `r min_year_ea` to `r max_year_ea`.
@@ -76,6 +78,8 @@ BDs_age_ts
 figure_num <- figure_num + 1
 ```
 
+\newpage
+
 ## A&E Attendances
 
 Figure `r figure_num` presents the A&E attendance rate per 100,000 population in the `r LOCALITY` locality from `r min_year_ae_area` to `r max_year_ae_area`.
@@ -101,6 +105,8 @@ AandE_age_ts
 
 figure_num <- figure_num + 1
 ```
+
+\newpage
 
 ## Emergency Readmissions (28 days)
 
