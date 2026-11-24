@@ -1393,33 +1393,11 @@ build_profiles <- function(
   create_sdc = FALSE,
   create_data_workbook = FALSE
 ) {
-  for (option in list(
-    create_sdc = create_sdc,
-    create_data_workbook = create_data_workbook
-  )) {
-    if (!is.logical(option) || length(option) != 1L || is.na(option)) {
-      stop("Workbook options must be TRUE or FALSE.", call. = FALSE)
-    }
+  if (!fs::dir_exists(output_dir)) {
+    stop("Output directory does not exist: ", output_dir, call. = FALSE)
   }
-
-  output_dirs <- c(
-    output_dir,
-    if (create_sdc || create_data_workbook) workbook_output_dir
-  )
-  for (directory in unique(output_dirs)) {
-    if (!fs::dir_exists(directory)) {
-      stop("Output directory does not exist: ", directory, call. = FALSE)
-    }
-    if (!fs::file_access(directory, mode = c("write", "execute"))) {
-      stop("Output directory is not writable: ", directory, call. = FALSE)
-    }
-  }
-
-  if (create_sdc) {
-    rlang::check_installed("openxlsx2")
-  }
-  if (create_data_workbook) {
-    rlang::check_installed("openxlsx")
+  if (!fs::file_access(output_dir, mode = c("write", "execute"))) {
+    stop("Output directory is not writable: ", output_dir, call. = FALSE)
   }
 
   localities <- unique(localities)
