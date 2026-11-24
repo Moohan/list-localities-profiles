@@ -1393,7 +1393,10 @@ build_profiles <- function(
   create_sdc = FALSE,
   create_data_workbook = FALSE
 ) {
-  for (option in list(create_sdc = create_sdc, create_data_workbook = create_data_workbook)) {
+  for (option in list(
+    create_sdc = create_sdc,
+    create_data_workbook = create_data_workbook
+  )) {
     if (!is.logical(option) || length(option) != 1L || is.na(option)) {
       stop("Workbook options must be TRUE or FALSE.", call. = FALSE)
     }
@@ -1412,8 +1415,12 @@ build_profiles <- function(
     }
   }
 
-  if (create_sdc) rlang::check_installed("openxlsx2")
-  if (create_data_workbook) rlang::check_installed("openxlsx")
+  if (create_sdc) {
+    rlang::check_installed("openxlsx2")
+  }
+  if (create_data_workbook) {
+    rlang::check_installed("openxlsx")
+  }
 
   localities <- unique(localities)
 
