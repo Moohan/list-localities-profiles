@@ -1386,6 +1386,8 @@ write_hscp_workbooks <- function(
     purrr::list_rbind()
 }
 
+# Generate the selected locality profiles and report successes and errors.
+# progress() is used by the future Shiny app to follow individual localities.
 build_profiles <- function(
   localities,
   output_dir,
