@@ -1450,7 +1450,12 @@ build_profiles <- function(
 
     # Keep nested source() calls in the current locality environment.
     locality_environment$source <- function(file, ..., keep.source = TRUE) {
-      base::source(file, local = locality_environment, keep.source = keep.source, ...)
+      base::source(
+        file,
+        local = locality_environment,
+        keep.source = keep.source,
+        ...
+      )
     }
 
     if (fs::dir_exists(documents_dir)) {

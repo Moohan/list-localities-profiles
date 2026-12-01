@@ -35,7 +35,12 @@ outcome <- withCallingHandlers(
       \(x) !is.null(attr(x, "srcref"))
     )
     location <- if (!is.null(call)) {
-      paste0(utils::getSrcFilename(call), ":", utils::getSrcLocation(call), ": ")
+      paste0(
+        utils::getSrcFilename(call),
+        ":",
+        utils::getSrcLocation(call),
+        ": "
+      )
     } else if (!is.null(conditionCall(w))) {
       paste0(deparse1(conditionCall(w)), ": ")
     } else {
