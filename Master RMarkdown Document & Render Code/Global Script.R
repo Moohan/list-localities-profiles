@@ -1273,20 +1273,6 @@ write_hscp_workbook <- function(tables, output_path, type) {
   output_path
 }
 
-# Keep warnings alongside the value or error, including warnings before failure.
-capture_build_outcome <- function(.f, ...) {
-  warnings <- character()
-  outcome <- withCallingHandlers(
-    purrr::safely(.f)(...),
-    warning = function(w) {
-      warnings <<- c(warnings, conditionMessage(w))
-      invokeRestart("muffleWarning")
-    }
-  )
-  outcome$warnings <- warnings
-  outcome
-}
-
 write_hscp_workbooks <- function(
   hscp,
   locality_results,
@@ -1322,11 +1308,10 @@ write_hscp_workbooks <- function(
         result = NULL,
         error = simpleError(
           "One or more locality profiles failed; workbook not generated."
-        ),
-        warnings = character()
+        )
       )
     } else {
-      result <- capture_build_outcome(function() {
+      result <- purrr::safely(function() {
         collected <- purrr::map(
           locality_results,
           function(x) x[[settings$field]]
@@ -1364,7 +1349,7 @@ write_hscp_workbooks <- function(
             }
           })
         write_hscp_workbook(tables, target, type)
-      })
+      })()
       status <- if (is.null(result$error)) "succeeded" else "failed"
     }
 
@@ -1387,8 +1372,7 @@ write_hscp_workbooks <- function(
       total = hscp_count,
       status = status,
       output_path = output_path,
-      error = error,
-      warnings = result$warnings
+      error = error
     ))
 
     tibble::tibble(
@@ -1396,8 +1380,7 @@ write_hscp_workbooks <- function(
       type = type,
       status = status,
       output_path = output_path,
-      error = error,
-      warnings = list(result$warnings)
+      error = error
     )
   }) |>
     purrr::list_rbind()
@@ -1505,8 +1488,8 @@ build_profiles <- function(
     locality_environment$LOCALITY <- locality_profile$locality
 
     # Keep nested source() calls in the current locality environment.
-    locality_environment$source <- function(file, ...) {
-      base::source(file, local = locality_environment, ...)
+    locality_environment$source <- function(file, ..., keep.source = TRUE) {
+      base::source(file, local = locality_environment, keep.source = keep.source, ...)
     }
 
     if (fs::dir_exists(documents_dir)) {
@@ -1514,7 +1497,12 @@ build_profiles <- function(
     }
     fs::dir_create(documents_dir)
 
-    purrr::walk(section_scripts, sys.source, envir = locality_environment)
+    purrr::walk(
+      section_scripts,
+      sys.source,
+      envir = locality_environment,
+      keep.source = TRUE
+    )
 
     data_tables <- if (create_data_workbook) {
       purrr::safely(collect_data_workbook_tables)(locality_environment)
@@ -1551,6 +1539,7 @@ build_profiles <- function(
     )
   }
 
+  generate_profile_safely <- purrr::safely(generate_profile)
   hscp_results <- purrr::map(groups, function(row_numbers) {
     hscp <- profiles$hscp[row_numbers[[1L]]]
 
@@ -1569,7 +1558,7 @@ build_profiles <- function(
         error = NA_character_
       ))
 
-      result <- capture_build_outcome(generate_profile, locality_profile)
+      result <- generate_profile_safely(locality_profile)
       succeeded <- is.null(result$error)
       status <- if (succeeded) "succeeded" else "failed"
       output_path <- if (succeeded) {
@@ -1587,8 +1576,7 @@ build_profiles <- function(
         total = nrow(profiles),
         status = status,
         output_path = output_path,
-        error = error,
-        warnings = result$warnings
+        error = error
       ))
 
       list(
@@ -1597,8 +1585,7 @@ build_profiles <- function(
           hscp = hscp,
           status = status,
           output_path = output_path,
-          error = error,
-          warnings = list(result$warnings)
+          error = error
         ),
         data_tables = if (succeeded) result$result$data_tables,
         sdc_tables = if (succeeded) result$result$sdc_tables
@@ -1635,8 +1622,7 @@ build_profiles <- function(
         type = character(),
         status = character(),
         output_path = character(),
-        error = character(),
-        warnings = list()
+        error = character()
       )
     )
 
