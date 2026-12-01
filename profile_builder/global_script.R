@@ -899,7 +899,9 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
 
     if ("lifestyle_risk_factors.Rmd" %in% chapters_oi) {
       # Lifestyle & Risk Factors ----
-      source("lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R")
+      source(
+        "lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R"
+      )
     }
 
     if ("unscheduled_care.Rmd" %in% chapters_oi) {
