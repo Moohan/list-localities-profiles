@@ -18,7 +18,7 @@ This is the code used to produce the Locality Profiles.
 
   - Each chapter has its folder used to save input data before a release. The folders include: `Demographics`, `General Health`, `Households`, `Lifestyle & Risk Factors`, `Services`, and `Unscheduled Care`.
 
-  - The `Master RMarkdown Document & Render Code\Output` folder is designated for saving all outputs.
+  - The `Profiles Output` folder contains generated profiles and optional workbooks. The older `Master RMarkdown Document & Render Code\Output` directory is retained on the Stats drive for legacy outputs.
 
   - The `Final Profiles` folder (and its subdirectories) is used to store completed profiles and related files that are ready for access by LIST colleagues.
 
@@ -34,7 +34,7 @@ Run the scripts from the root of the repository.
 - **`lp_bookdown/`**: RMarkdown chapters and bookdown configuration. The chapter order is defined in `_bookdown.yaml`; the Word output settings are in `_output.yaml`.
 - **`final_copying/`**: Manual publication scripts for reviewed outputs.
 
-Repository paths use lowercase snake_case; R and RMarkdown extensions retain their conventional capitalisation. The names of folders and files on the Stats drive have not changed. Publication-script changes to support the new workbook output directories are tracked separately.
+Project scripts, chapter files and directories use lowercase snake_case; conventional configuration filenames and R/RMarkdown extensions are retained. The names of folders and files on the Stats drive have not changed. Publication-script changes to support the new workbook output directories are tracked separately.
 
 ## Contributors ✨
 
