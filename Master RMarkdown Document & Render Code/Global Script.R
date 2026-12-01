@@ -1223,6 +1223,7 @@ write_hscp_workbook <- function(tables, output_path, type) {
     }
   }
 
+  phstemplates::apply_sensitivity_label(staged_path, "OFFICIAL_SENSITIVE_VMO")
   fs::file_chown(staged_path, group_id = "LIST_analytics")
   if (!file.rename(staged_path, output_path)) {
     stop(
@@ -1449,13 +1450,8 @@ build_profiles <- function(
     locality_environment$LOCALITY <- locality_profile$locality
 
     # Keep nested source() calls in the current locality environment.
-    locality_environment$source <- function(file, ..., keep.source = TRUE) {
-      base::source(
-        file,
-        local = locality_environment,
-        keep.source = keep.source,
-        ...
-      )
+    locality_environment$source <- function(file, ...) {
+      base::source(file, local = locality_environment, ...)
     }
 
     if (fs::dir_exists(documents_dir)) {
@@ -1463,12 +1459,7 @@ build_profiles <- function(
     }
     fs::dir_create(documents_dir)
 
-    purrr::walk(
-      section_scripts,
-      sys.source,
-      envir = locality_environment,
-      keep.source = TRUE
-    )
+    purrr::walk(section_scripts, sys.source, envir = locality_environment)
 
     data_tables <- if (create_data_workbook) {
       purrr::safely(collect_data_workbook_tables)(locality_environment)
@@ -1601,4 +1592,36 @@ build_profiles <- function(
     workbook_failed = sum(workbook_results$status == "failed"),
     workbook_skipped = sum(workbook_results$status == "skipped")
   )
+}
+
+# Report the completed build and raise an error if any outputs are missing.
+report_build_outcome <- function(outcome) {
+  outputs <- bind_rows(
+    transmute(outcome$results, type = "Word", name = locality, status, error),
+    transmute(
+      outcome$workbook_results,
+      type = if_else(type == "sdc", "SDC", "Background workbook"),
+      name = hscp,
+      status,
+      error
+    )
+  )
+
+  cli::cli_h1("Build outcome")
+  print(with(
+    outputs,
+    table(
+      type,
+      factor(status, levels = c("succeeded", "failed", "skipped")),
+      dnn = c("Output", "Status")
+    )
+  ))
+
+  failed <- filter(outputs, status != "succeeded")
+  if (nrow(failed) > 0L) {
+    purrr::pwalk(failed, \(type, name, status, error) {
+      cli::cli_alert_danger("{name} ({type}, {status}): {error}")
+    })
+    cli::cli_abort("Some requested outputs were not generated.")
+  }
 }
