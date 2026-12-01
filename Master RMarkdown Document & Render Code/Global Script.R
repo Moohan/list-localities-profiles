@@ -1488,13 +1488,8 @@ build_profiles <- function(
     locality_environment$LOCALITY <- locality_profile$locality
 
     # Keep nested source() calls in the current locality environment.
-    locality_environment$source <- function(file, ..., keep.source = TRUE) {
-      base::source(
-        file,
-        local = locality_environment,
-        keep.source = keep.source,
-        ...
-      )
+    locality_environment$source <- function(file, ...) {
+      base::source(file, local = locality_environment, ...)
     }
 
     if (fs::dir_exists(documents_dir)) {
@@ -1502,12 +1497,7 @@ build_profiles <- function(
     }
     fs::dir_create(documents_dir)
 
-    purrr::walk(
-      section_scripts,
-      sys.source,
-      envir = locality_environment,
-      keep.source = TRUE
-    )
+    purrr::walk(section_scripts, sys.source, envir = locality_environment)
 
     data_tables <- if (create_data_workbook) {
       purrr::safely(collect_data_workbook_tables)(locality_environment)
