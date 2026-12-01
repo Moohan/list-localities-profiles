@@ -1,4 +1,7 @@
-source("Master RMarkdown Document & Render Code/Global Script.R")
+source(
+  "Master RMarkdown Document & Render Code/Global Script.R",
+  keep.source = TRUE
+)
 
 output_dir <- fs::path(lp_path, "Profiles Output")
 lookup <- read_in_localities()
@@ -18,78 +21,71 @@ localities <- lookup |>
   arrange(match(hscp2019name, hscp_list)) |>
   pull(hscp_locality)
 
-outcome <- build_profiles(
-  localities = localities,
-  output_dir = output_dir,
-  create_sdc = create_sdc,
-  create_data_workbook = create_data_workbook,
-  progress = function(event) {
-    if (event$type != "locality_profile") {
-      message(sprintf("%s (%s): %s", event$hscp, event$type, event$status))
-    } else if (event$status %in% c("succeeded", "failed")) {
-      message(sprintf(
-        "[%d/%d] %s: %s",
-        event$position,
-        event$total,
-        event$locality,
-        event$status
-      ))
+warning_messages <- character()
+outcome <- withCallingHandlers(
+  build_profiles(
+    localities = localities,
+    output_dir = output_dir,
+    create_sdc = create_sdc,
+    create_data_workbook = create_data_workbook
+  ),
+  warning = function(w) {
+    call <- purrr::detect(
+      rev(sys.calls()),
+      \(x) !is.null(attr(x, "srcref"))
+    )
+    location <- if (!is.null(call)) {
+      paste0(utils::getSrcFilename(call), ":", utils::getSrcLocation(call), ": ")
+    } else if (!is.null(conditionCall(w))) {
+      paste0(deparse1(conditionCall(w)), ": ")
+    } else {
+      ""
     }
+    warning_messages <<- c(
+      warning_messages,
+      paste0(location, conditionMessage(w))
+    )
+    invokeRestart("muffleWarning")
   }
 )
 
-# Report all outcomes and diagnostics together, without truncating errors.
-local({
-  cat("\nBuild outcome\n")
-  cat(sprintf(
-    "Word profiles: %d succeeded, %d failed.\n",
-    outcome$succeeded,
-    outcome$failed
-  ))
-  print(
-    select(outcome$results, -error, -warnings),
-    n = Inf,
-    width = Inf
+# Build outcome ----
+outputs <- bind_rows(
+  transmute(outcome$results, type = "Word", name = locality, status, error),
+  transmute(
+    outcome$workbook_results,
+    type = if_else(type == "sdc", "SDC", "Background workbook"),
+    name = hscp,
+    status,
+    error
   )
+)
 
-  if (create_sdc || create_data_workbook) {
-    cat(sprintf(
-      "\nHSCP workbooks: %d succeeded, %d failed, %d skipped.\n",
-      sum(outcome$workbook_results$status == "succeeded"),
-      outcome$workbook_failed,
-      outcome$workbook_skipped
-    ))
-    print(
-      select(outcome$workbook_results, -error, -warnings),
-      n = Inf,
-      width = Inf
+cli::cli_h1("Build outcome")
+outputs |>
+  group_by(type) |>
+  summarise(
+    succeeded = sum(status == "succeeded"),
+    failed = sum(status == "failed"),
+    skipped = sum(status == "skipped")
+  ) |>
+  purrr::pwalk(\(type, succeeded, failed, skipped) {
+    cli::cli_text(
+      "{type}: {succeeded} succeeded, {failed} failed, {skipped} skipped"
     )
-  }
-
-  diagnostics <- bind_rows(
-    outcome$results |>
-      transmute(
-        output = paste(locality, "(Word profile / locality processing)"),
-        error,
-        warnings
-      ),
-    outcome$workbook_results |>
-      transmute(
-        output = paste(hscp, paste0("(", type, ")")),
-        error,
-        warnings
-      )
-  )
-
-  purrr::pwalk(diagnostics, function(output, error, warnings) {
-    if (!is.na(error) || length(warnings) > 0L) {
-      cat("\n", output, ":\n", sep = "")
-      if (!is.na(error)) {
-        cat("  Error: ", error, "\n", sep = "")
-      }
-      if (length(warnings) > 0L) {
-        cat(paste0("  Warning: ", warnings, "\n"), sep = "")
-      }
-    }
   })
-})
+
+if (length(warning_messages)) {
+  cli::cli_h2("Warnings ({length(warning_messages)} total)")
+  purrr::walk(unique(warning_messages), \(w) cli::cli_text("{w}"))
+}
+
+outputs |>
+  filter(status != "succeeded") |>
+  purrr::pwalk(\(type, name, status, error) {
+    cli::cli_alert_danger("{name} ({type}, {status}): {error}")
+  })
+
+if (any(outputs$status != "succeeded")) {
+  cli::cli_abort("Some requested outputs were not generated.")
+}
