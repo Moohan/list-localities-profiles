@@ -3,7 +3,7 @@
 # Contains various settings and functions to be used in other locality profile scripts
 
 # How to use this script:
-# source("Master RMarkdown Document & Render Code/Global Script.R)
+# source("profile_builder/global_script.R)
 
 ## Packages for functions ----
 # (** note - should this contain all packages necessary for locality profiles?
@@ -854,62 +854,62 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
 
   lookup <- read_in_localities()
 
-  if ("Summary-Table.Rmd" %in% chapters_oi) {
+  if ("summary_table.Rmd" %in% chapters_oi) {
     # Demographics ----
-    source("Demographics/1. Demographics - Population.R")
-    source("Demographics/2. Demographics - SIMD.R")
+    source("demographics/01_demographics_population.R")
+    source("demographics/02_demographics_simd.R")
 
     # Housing ----
-    source("Households/Households Code.R")
+    source("households/households_code.R")
 
     # Services ----
-    source("Services/2. Services data manipulation & table.R")
-    source("Services/3. Service HSCP map.R")
+    source("services/02_services_data_manipulation_and_table.R")
+    source("services/03_service_hscp_map.R")
 
     # Population Health ----
-    source("Population Health/3. Population Health Outputs.R")
+    source("population_health/03_population_health_outputs.R")
 
     # Lifestyle & Risk Factors ----
-    source("Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R")
+    source("lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R")
 
     # Unscheduled Care ----
-    source("Unscheduled Care/2. Unscheduled Care outputs.R")
+    source("unscheduled_care/02_unscheduled_care_outputs.R")
   } else {
-    if ("Demographics.Rmd" %in% chapters_oi) {
+    if ("demographics.Rmd" %in% chapters_oi) {
       # Demographics ----
-      source("Demographics/1. Demographics - Population.R")
-      source("Demographics/2. Demographics - SIMD.R")
+      source("demographics/01_demographics_population.R")
+      source("demographics/02_demographics_simd.R")
     }
 
-    if ("Housing.Rmd" %in% chapters_oi) {
+    if ("housing.Rmd" %in% chapters_oi) {
       # Housing ----
-      source("Households/Households Code.R")
+      source("households/households_code.R")
     }
 
-    if ("Services.Rmd" %in% chapters_oi) {
+    if ("services.Rmd" %in% chapters_oi) {
       # Services ----
-      source("Services/2. Services data manipulation & table.R")
-      source("Services/3. Service HSCP map.R")
+      source("services/02_services_data_manipulation_and_table.R")
+      source("services/03_service_hscp_map.R")
     }
 
-    if ("Population-Health.Rmd" %in% chapters_oi) {
+    if ("population_health.Rmd" %in% chapters_oi) {
       # Population Health ----
-      source("Population Health/3. Population Health Outputs.R")
+      source("population_health/03_population_health_outputs.R")
     }
 
-    if ("Lifestyle-Risk-Factors.Rmd" %in% chapters_oi) {
+    if ("lifestyle_risk_factors.Rmd" %in% chapters_oi) {
       # Lifestyle & Risk Factors ----
-      source("Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R")
+      source("lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R")
     }
 
-    if ("Unscheduled-Care.Rmd" %in% chapters_oi) {
+    if ("unscheduled_care.Rmd" %in% chapters_oi) {
       # Unscheduled Care ----
-      source("Unscheduled Care/2. Unscheduled Care outputs.R")
+      source("unscheduled_care/02_unscheduled_care_outputs.R")
     }
   }
 
   # Appendices ----
-  source("Master RMarkdown Document & Render Code/Tables for Appendix.R")
+  source("profile_builder/tables_for_appendix.R")
 
   chapters_oi_name <- chapters_oi %>%
     gsub(".Rmd", "", .) %>%
@@ -919,7 +919,7 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
   yaml_file <- yaml::read_yaml("lp_bookdown/_bookdown.yaml")
 
   # change included chapters to relevant chapter(s) only + index.Rmd (sets formatting)
-  yaml_file$rmd_files <- unique(c("index.Rmd", chapters_oi, "Appendix.Rmd"))
+  yaml_file$rmd_files <- unique(c("index.Rmd", chapters_oi, "appendix.Rmd"))
 
   # write temporary yaml with relevant chapters to be used in rendering
   yaml::write_yaml(yaml_file, path(tempdir(), "_practice_chapter_temp.yaml"))
@@ -937,7 +937,7 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
     config_file = path(tempdir(), "_practice_chapter_temp.yaml")
   )
 
-  if ("Summary-Table.Rmd" %in% chapters_oi) {
+  if ("summary_table.Rmd" %in% chapters_oi) {
     orient(document_path)
   }
 
@@ -1434,15 +1434,15 @@ build_profiles <- function(
   fs::file_copy(cover_page, temp_cover_page)
 
   section_scripts <- c(
-    "Demographics/1. Demographics - Population.R",
-    "Demographics/2. Demographics - SIMD.R",
-    "Households/Households Code.R",
-    "Services/2. Services data manipulation & table.R",
-    "Services/3. Service HSCP map.R",
-    "Population Health/3. Population Health Outputs.R",
-    "Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R",
-    "Unscheduled Care/2. Unscheduled Care outputs.R",
-    "Master RMarkdown Document & Render Code/Tables for Appendix.R"
+    "demographics/01_demographics_population.R",
+    "demographics/02_demographics_simd.R",
+    "households/households_code.R",
+    "services/02_services_data_manipulation_and_table.R",
+    "services/03_service_hscp_map.R",
+    "population_health/03_population_health_outputs.R",
+    "lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R",
+    "unscheduled_care/02_unscheduled_care_outputs.R",
+    "profile_builder/tables_for_appendix.R"
   )
 
   generate_profile <- function(locality_profile) {
