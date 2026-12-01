@@ -3,7 +3,7 @@
 ## This script takes all the csv files in the data folder,
 # saves RDS versions and deletes the csv versions to save space.
 
-source("Master RMarkdown Document & Render Code/Global Script.R")
+source("profile_builder/global_script.R")
 
 # Change year to be the year in the data folder name
 ext_year <- 2024

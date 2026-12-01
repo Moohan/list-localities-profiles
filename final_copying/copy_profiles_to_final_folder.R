@@ -26,7 +26,7 @@ final_dir <- path(
 )
 
 # Source in functions code
-source("Master RMarkdown Document & Render Code/Global Script.R")
+source("profile_builder/global_script.R")
 
 # Get the HSCP <> Locality lookup
 locality_lookup <- read_in_localities() |>
