@@ -741,38 +741,6 @@ hbres <- function(hbres_currentdate) {
   )
 }
 
-# Define a function to save multiple dataframes to an Excel workbook
-save_dataframes_to_excel <- function(dataframes, sheet_names, file_path) {
-  # Create a new workbook using openxlsx2
-  wb <- openxlsx2::wb_workbook()
-
-  # Loop over each dataframe and corresponding sheet name
-  for (i in seq_along(dataframes)) {
-    # Define the used columns
-    cols_to_read <- seq_len(ncol(dataframes[[i]]))
-
-    # Define the header range
-    header_range <- openxlsx2::wb_dims(rows = 1, cols = cols_to_read)
-
-    wb <- wb |>
-      # Add a worksheet
-      openxlsx2::wb_add_worksheet(sheet = sheet_names[[i]]) |>
-      # Write data
-      openxlsx2::wb_add_data(x = dataframes[[i]]) |>
-      # Style the header bold
-      openxlsx2::wb_add_font(dims = header_range, bold = TRUE) |>
-      # Set column widths to auto
-      openxlsx2::wb_set_col_widths(cols = cols_to_read, widths = "auto")
-  }
-
-  # Create the directories if they don't exist
-  fs::dir_create(fs::path_dir(file_path), mode = "u=rwx,g=rwx,o=rx")
-
-  # Save the workbook to a file
-  openxlsx2::wb_save(wb, file = file_path, overwrite = TRUE)
-}
-
-
 # flextable function
 
 lp_flextable_theme <- function(ft) {
@@ -1178,50 +1146,41 @@ write_hscp_workbook <- function(tables, output_path, type) {
   on.exit(fs::dir_delete(staged_dir), add = TRUE)
   staged_path <- fs::path(staged_dir, basename(output_path))
 
-  if (type == "sdc") {
-    save_dataframes_to_excel(
-      dataframes = unname(tables),
-      sheet_names = names(tables),
-      file_path = staged_path
-    )
-    if (
-      !file.exists(staged_path) ||
-        !("[Content_Types].xml" %in%
-          utils::unzip(
-            staged_path,
-            list = TRUE
-          )$Name)
-    ) {
-      stop("Could not save workbook: ", output_path, call. = FALSE)
-    }
-  } else {
-    wb <- openxlsx::createWorkbook()
-    purrr::iwalk(tables, function(data, sheet) {
-      openxlsx::addWorksheet(wb, sheetName = sheet)
-      openxlsx::writeData(wb, sheet = sheet, x = data)
-      openxlsx::setColWidths(
-        wb,
-        sheet = sheet,
-        cols = seq_len(ncol(data)),
-        widths = "auto"
+  if (type == "data_workbook") {
+    tables$Index <- data.frame(Sheet_name = names(tables))
+  }
+
+  wb <- openxlsx2::wb_workbook()
+  for (sheet in names(tables)) {
+    data <- tables[[sheet]]
+    wb <- wb |>
+      openxlsx2::wb_add_worksheet(sheet = sheet) |>
+      openxlsx2::wb_add_data(
+        x = data,
+        na = if (type == "sdc") openxlsx2::na_strings() else NULL
       )
-    })
-    openxlsx::addWorksheet(wb, sheetName = "Index")
-    openxlsx::writeData(
-      wb,
-      sheet = "Index",
-      x = data.frame(Sheet_name = names(tables))
-    )
-    if (
-      !isTRUE(openxlsx::saveWorkbook(
-        wb,
-        staged_path,
-        overwrite = TRUE,
-        returnValue = TRUE
-      ))
-    ) {
-      stop("Could not save workbook: ", output_path, call. = FALSE)
+
+    cols <- seq_len(ncol(data))
+    if (type == "sdc") {
+      wb <- wb |>
+        openxlsx2::wb_add_font(
+          dims = openxlsx2::wb_dims(rows = 1, cols = cols),
+          bold = TRUE
+        )
     }
+    if (sheet != "Index") {
+      wb <- wb |>
+        openxlsx2::wb_set_col_widths(cols = cols, widths = "auto")
+    }
+  }
+
+  openxlsx2::wb_save(wb, file = staged_path, overwrite = TRUE)
+  if (
+    !file.exists(staged_path) ||
+      !("[Content_Types].xml" %in%
+        utils::unzip(staged_path, list = TRUE)$Name)
+  ) {
+    stop("Could not save workbook: ", output_path, call. = FALSE)
   }
 
   phstemplates::apply_sensitivity_label(staged_path, "OFFICIAL_SENSITIVE_VMO")
