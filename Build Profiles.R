@@ -67,11 +67,14 @@ outputs <- bind_rows(
 )
 
 cli::cli_h1("Build outcome")
-print(with(outputs, table(
-  type,
-  factor(status, levels = c("succeeded", "failed", "skipped")),
-  dnn = c("Output", "Status")
-)))
+print(with(
+  outputs,
+  table(
+    type,
+    factor(status, levels = c("succeeded", "failed", "skipped")),
+    dnn = c("Output", "Status")
+  )
+))
 
 if (length(warning_messages)) {
   cli::cli_h2("Warnings ({length(warning_messages)} total)")
