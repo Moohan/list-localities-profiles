@@ -67,18 +67,11 @@ outputs <- bind_rows(
 )
 
 cli::cli_h1("Build outcome")
-outputs |>
-  group_by(type) |>
-  summarise(
-    succeeded = sum(status == "succeeded"),
-    failed = sum(status == "failed"),
-    skipped = sum(status == "skipped")
-  ) |>
-  purrr::pwalk(\(type, succeeded, failed, skipped) {
-    cli::cli_text(
-      "{type}: {succeeded} succeeded, {failed} failed, {skipped} skipped"
-    )
-  })
+print(with(outputs, table(
+  type,
+  factor(status, levels = c("succeeded", "failed", "skipped")),
+  dnn = c("Output", "Status")
+)))
 
 if (length(warning_messages)) {
   cli::cli_h2("Warnings ({length(warning_messages)} total)")
