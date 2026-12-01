@@ -18,7 +18,7 @@ localities <- lookup |>
   arrange(match(hscp2019name, hscp_list)) |>
   pull(hscp_locality)
 
-result <- build_profiles(
+outcome <- build_profiles(
   localities = localities,
   output_dir = output_dir,
   create_sdc = create_sdc,
@@ -38,18 +38,58 @@ result <- build_profiles(
   }
 )
 
-print(result$results)
-if (create_sdc || create_data_workbook) {
-  print(result$workbook_results)
-}
-message(sprintf(
-  "Profiles complete: %d succeeded, %d failed.",
-  result$succeeded,
-  result$failed
-))
-if (result$failed > 0L) {
-  warning("Some Locality Profiles could not be generated.", call. = FALSE)
-}
-if (result$workbook_failed + result$workbook_skipped > 0L) {
-  warning("Some HSCP workbooks were not generated.", call. = FALSE)
-}
+# Report all outcomes and diagnostics together, without truncating errors.
+local({
+  cat("\nBuild outcome\n")
+  cat(sprintf(
+    "Word profiles: %d succeeded, %d failed.\n",
+    outcome$succeeded,
+    outcome$failed
+  ))
+  print(
+    select(outcome$results, -error, -warnings),
+    n = Inf,
+    width = Inf
+  )
+
+  if (create_sdc || create_data_workbook) {
+    cat(sprintf(
+      "\nHSCP workbooks: %d succeeded, %d failed, %d skipped.\n",
+      sum(outcome$workbook_results$status == "succeeded"),
+      outcome$workbook_failed,
+      outcome$workbook_skipped
+    ))
+    print(
+      select(outcome$workbook_results, -error, -warnings),
+      n = Inf,
+      width = Inf
+    )
+  }
+
+  diagnostics <- bind_rows(
+    outcome$results |>
+      transmute(
+        output = paste(locality, "(Word profile / locality processing)"),
+        error,
+        warnings
+      ),
+    outcome$workbook_results |>
+      transmute(
+        output = paste(hscp, paste0("(", type, ")")),
+        error,
+        warnings
+      )
+  )
+
+  purrr::pwalk(diagnostics, function(output, error, warnings) {
+    if (!is.na(error) || length(warnings) > 0L) {
+      cat("\n", output, ":\n", sep = "")
+      if (!is.na(error)) {
+        cat("  Error: ", error, "\n", sep = "")
+      }
+      if (length(warnings) > 0L) {
+        cat(paste0("  Warning: ", warnings, "\n"), sep = "")
+      }
+    }
+  })
+})

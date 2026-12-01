@@ -1234,6 +1234,20 @@ write_hscp_workbook <- function(tables, output_path, type) {
   output_path
 }
 
+# Keep warnings alongside the value or error, including warnings before failure.
+capture_build_outcome <- function(.f, ...) {
+  warnings <- character()
+  outcome <- withCallingHandlers(
+    purrr::safely(.f)(...),
+    warning = function(w) {
+      warnings <<- c(warnings, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  outcome$warnings <- warnings
+  outcome
+}
+
 write_hscp_workbooks <- function(
   hscp,
   locality_results,
@@ -1269,10 +1283,11 @@ write_hscp_workbooks <- function(
         result = NULL,
         error = simpleError(
           "One or more locality profiles failed; workbook not generated."
-        )
+        ),
+        warnings = character()
       )
     } else {
-      result <- purrr::safely(function() {
+      result <- capture_build_outcome(function() {
         collected <- purrr::map(
           locality_results,
           function(x) x[[settings$field]]
@@ -1282,32 +1297,43 @@ write_hscp_workbooks <- function(
           \(x) !is.null(x$error)
         ))
         if (length(failed) > 0L) {
+          errors <- purrr::map_chr(collected[failed], \(x) {
+            conditionMessage(x$error)
+          })
           stop(
-            "Could not collect workbook tables for ",
-            toString(locality_rows$locality[failed]),
-            ": ",
-            conditionMessage(collected[[failed[[1L]]]]$error),
+            "Could not collect workbook tables:\n",
+            paste(
+              locality_rows$locality[failed],
+              errors,
+              sep = ": ",
+              collapse = "\n"
+            ),
             call. = FALSE
           )
         }
 
         locality_tables <- purrr::map(collected, "result")
         sheet_names <- names(locality_tables[[1L]])
-        tables <- purrr::map(sheet_names, function(sheet) {
-          pieces <- purrr::map(locality_tables, function(x) x[[sheet]])
-          if (type == "sdc") {
-            dplyr::bind_rows(pieces)
-          } else {
-            purrr::reduce(pieces, rbind)
-          }
-        }) |>
-          stats::setNames(sheet_names)
+        tables <- sheet_names |>
+          stats::setNames(sheet_names) |>
+          purrr::map(function(sheet) {
+            pieces <- purrr::map(locality_tables, function(x) x[[sheet]])
+            if (type == "sdc") {
+              dplyr::bind_rows(pieces)
+            } else {
+              purrr::reduce(pieces, rbind)
+            }
+          })
         write_hscp_workbook(tables, target, type)
-      })()
+      })
       status <- if (is.null(result$error)) "succeeded" else "failed"
     }
 
-    output_path <- if (status == "succeeded") result$result else NA_character_
+    output_path <- if (status == "succeeded") {
+      as.character(result$result)
+    } else {
+      NA_character_
+    }
     error <- if (status == "succeeded") {
       NA_character_
     } else {
@@ -1322,7 +1348,8 @@ write_hscp_workbooks <- function(
       total = hscp_count,
       status = status,
       output_path = output_path,
-      error = error
+      error = error,
+      warnings = result$warnings
     ))
 
     tibble::tibble(
@@ -1330,7 +1357,8 @@ write_hscp_workbooks <- function(
       type = type,
       status = status,
       output_path = output_path,
-      error = error
+      error = error,
+      warnings = list(result$warnings)
     )
   }) |>
     purrr::list_rbind()
@@ -1484,7 +1512,6 @@ build_profiles <- function(
     )
   }
 
-  generate_profile_safely <- purrr::safely(generate_profile)
   hscp_results <- purrr::map(groups, function(row_numbers) {
     hscp <- profiles$hscp[row_numbers[[1L]]]
 
@@ -1503,10 +1530,14 @@ build_profiles <- function(
         error = NA_character_
       ))
 
-      result <- generate_profile_safely(locality_profile)
+      result <- capture_build_outcome(generate_profile, locality_profile)
       succeeded <- is.null(result$error)
       status <- if (succeeded) "succeeded" else "failed"
-      output_path <- if (succeeded) result$result$output_path else NA_character_
+      output_path <- if (succeeded) {
+        as.character(result$result$output_path)
+      } else {
+        NA_character_
+      }
       error <- if (succeeded) NA_character_ else conditionMessage(result$error)
 
       progress(list(
@@ -1517,7 +1548,8 @@ build_profiles <- function(
         total = nrow(profiles),
         status = status,
         output_path = output_path,
-        error = error
+        error = error,
+        warnings = result$warnings
       ))
 
       list(
@@ -1526,7 +1558,8 @@ build_profiles <- function(
           hscp = hscp,
           status = status,
           output_path = output_path,
-          error = error
+          error = error,
+          warnings = list(result$warnings)
         ),
         data_tables = if (succeeded) result$result$data_tables,
         sdc_tables = if (succeeded) result$result$sdc_tables
@@ -1563,7 +1596,8 @@ build_profiles <- function(
         type = character(),
         status = character(),
         output_path = character(),
-        error = character()
+        error = character(),
+        warnings = list()
       )
     )
 
