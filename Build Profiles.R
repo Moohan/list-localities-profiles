@@ -1,4 +1,7 @@
-source("Master RMarkdown Document & Render Code/Global Script.R")
+source(
+  "Master RMarkdown Document & Render Code/Global Script.R",
+  keep.source = TRUE
+)
 
 output_dir <- fs::path(lp_path, "Profiles Output")
 lookup <- read_in_localities()
