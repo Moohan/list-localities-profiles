@@ -22,7 +22,7 @@ filt_and_save <- function(file_name) {
 
   file_delete(paste0(lp_path, ext_year, "/", file_name, ".csv"))
 
-  return(raw_data)
+  raw_data
 }
 
 # Extract all file names from the ScotPHO folder
