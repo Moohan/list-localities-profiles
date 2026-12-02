@@ -669,7 +669,7 @@ check_missing_data_scotpho <- function(data) {
   data |>
     filter(area_type == "Locality") |>
     filter(year == max(year)) |>
-    right_join(read_in_localities(), by = c("area_name" = "hscp_locality")) |>
+    right_join(read_in_localities(), by = c(area_name = "hscp_locality")) |>
     filter(is.na(indicator)) |>
     select(area_name, hscp2019name)
 }

@@ -1978,7 +1978,7 @@ psych_hosp_latest <- round_half_up(
 other_locs_psych_hosp <- psych_hosp %>%
   filter(year == max(year)) %>%
   filter(area_type == "Locality") %>%
-  rename("hscp_locality" = "area_name") %>%
+  rename(hscp_locality = "area_name") %>%
   right_join(other_locs, by = join_by(hscp_locality)) %>%
   arrange(hscp_locality) %>%
   select(hscp_locality, measure) %>%

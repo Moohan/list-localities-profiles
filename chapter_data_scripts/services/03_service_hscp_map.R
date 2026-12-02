@@ -314,8 +314,8 @@ service_map_1 <- ggmap(service_map_background) +
   scale_fill_manual(values = col_palette) + # your fill palette
   scale_colour_manual(
     values = c(
-      "Selected" = "#3F085C", # purple border for selected
-      "Other" = "white" # white border for others
+      Selected = "#3F085C", # purple border for selected
+      Other = "white" # white border for others
     ),
     guide = "none" # remove separate color legend if desired
   ) +
