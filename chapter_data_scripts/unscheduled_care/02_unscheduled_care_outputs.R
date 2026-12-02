@@ -1950,14 +1950,14 @@ latest_period_psych_hosp <- unique(
 
 ## Time trend
 psych_hosp_time_trend <- scotpho_time_trend(
-    data = psych_hosp,
-    chart_title = "Psychiatric Patient Hospitalisations Time Trend",
-    xaxis_title = "Financial Year Groups (3-year aggregates)",
-    yaxis_title = "Psychiatric patient hospitalisations\n(Standardised rates per 100,000)",
-    string_wrap = 10,
-    rotate_xaxis = TRUE,
-    locality = LOCALITY
-  )
+  data = psych_hosp,
+  chart_title = "Psychiatric Patient Hospitalisations Time Trend",
+  xaxis_title = "Financial Year Groups (3-year aggregates)",
+  yaxis_title = "Psychiatric patient hospitalisations\n(Standardised rates per 100,000)",
+  string_wrap = 10,
+  rotate_xaxis = TRUE,
+  locality = LOCALITY
+)
 
 
 ## Objects for text and summary table
