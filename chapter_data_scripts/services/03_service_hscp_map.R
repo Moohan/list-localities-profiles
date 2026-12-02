@@ -476,4 +476,3 @@ rm(
   shp_hscp
 )
 
-gc()

@@ -1328,4 +1328,3 @@ rm(
   slf_pops,
   table8_year_title
 )
-gc()

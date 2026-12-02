@@ -484,4 +484,3 @@ rm(
   perc_vacant,
   variable
 )
-gc()
