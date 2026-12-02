@@ -108,9 +108,11 @@ msg_mh_beddays_raw <- rbind(
 
 msg_emergency_adm <- msg_emerg_adm_raw %>%
   filter(area_treated == 'All' & simd_quintile == 'All') |>
-  mutate(age_group = age_group_1(age_group)) %>%
-  mutate(financial_year = phsmethods::extract_fin_year(month)) %>%
-  mutate(hscp_locality = gsub("&", "and", locality, fixed = TRUE)) %>%
+  mutate(
+    age_group = age_group_1(age_group),
+    financial_year = phsmethods::extract_fin_year(month),
+    hscp_locality = gsub("&", "and", locality, fixed = TRUE)
+  ) %>%
   # join with localities lookup to get hscp
   left_join(localities, by = "hscp_locality") %>%
   # aggregate
@@ -123,9 +125,11 @@ msg_emergency_adm <- msg_emerg_adm_raw %>%
 
 msg_bed_days <- msg_beddays_raw %>%
   filter(area_treated == 'All' & simd_quintile == 'All') |>
-  mutate(age_group = age_group_1(age_group)) %>%
-  mutate(financial_year = phsmethods::extract_fin_year(month)) %>%
-  mutate(hscp_locality = gsub("&", "and", locality, fixed = TRUE)) %>%
+  mutate(
+    age_group = age_group_1(age_group),
+    financial_year = phsmethods::extract_fin_year(month),
+    hscp_locality = gsub("&", "and", locality, fixed = TRUE)
+  ) %>%
   # join with localities lookup to get hscp
   left_join(localities, by = "hscp_locality") %>%
   # aggregate
@@ -138,9 +142,11 @@ msg_bed_days <- msg_beddays_raw %>%
 
 msg_bed_days_mh <- msg_mh_beddays_raw %>%
   filter(area_treated == 'All' & simd_quintile == 'All') |>
-  mutate(age_group = age_group_1(age_group)) %>%
-  mutate(financial_year = phsmethods::extract_fin_year(month)) %>%
-  mutate(hscp_locality = gsub("&", "and", locality, fixed = TRUE)) %>%
+  mutate(
+    age_group = age_group_1(age_group),
+    financial_year = phsmethods::extract_fin_year(month),
+    hscp_locality = gsub("&", "and", locality, fixed = TRUE)
+  ) %>%
   # join with localities lookup to get hscp
   left_join(localities, by = "hscp_locality") %>%
   # aggregate
@@ -153,9 +159,11 @@ msg_bed_days_mh <- msg_mh_beddays_raw %>%
 
 msg_ae <- msg_ae_raw %>%
   filter(area_treated == 'All' & simd_quintile == 'All') |>
-  mutate(age_group = age_group_1(age_group)) %>%
-  mutate(financial_year = phsmethods::extract_fin_year(month)) %>%
-  mutate(hscp_locality = gsub("&", "and", locality, fixed = TRUE)) %>%
+  mutate(
+    age_group = age_group_1(age_group),
+    financial_year = phsmethods::extract_fin_year(month),
+    hscp_locality = gsub("&", "and", locality, fixed = TRUE)
+  ) %>%
   # join with localities lookup to get hscp
   left_join(localities, by = "hscp_locality") %>%
   # aggregate
@@ -168,12 +176,14 @@ msg_ae <- msg_ae_raw %>%
 # _________________________________________________________________________
 
 msg_dd <- msg_dd_raw %>%
-  mutate(age_group = age_group_1(age_group)) %>%
-  mutate(financial_year = phsmethods::extract_fin_year(month)) %>%
-  mutate(hscp_locality = gsub("&", "and", locality, fixed = TRUE)) %>%
-  # this data set has some data with partnership but no locality, need to tidy names
-  mutate(hscp2019name = gsub("&", "and", council, fixed = TRUE)) %>%
-  mutate(hscp2019name = ptsp(hscp2019name)) %>%
+  mutate(
+    age_group = age_group_1(age_group),
+    financial_year = phsmethods::extract_fin_year(month),
+    hscp_locality = gsub("&", "and", locality, fixed = TRUE),
+    # this data set has some data with partnership but no locality, need to tidy names
+    hscp2019name = gsub("&", "and", council, fixed = TRUE),
+    hscp2019name = ptsp(hscp2019name)
+  ) %>%
   group_by(
     financial_year,
     hscp2019name,
@@ -293,13 +303,17 @@ smr_falls <- smr1_extract %>%
   filter(fall_flag == 1) %>%
   select(-fall_flag) %>%
   rename(datazone2011 = datazone_2011, age = age_in_years) %>%
-  mutate(year = lubridate::year(discharge_date)) %>%
-  mutate(month_num = lubridate::month(discharge_date)) %>%
-  mutate(AdDate = ISOdate(year, month_num, 1, 0, 0, 0, "GMT")) %>%
+  mutate(
+    year = lubridate::year(discharge_date),
+    month_num = lubridate::month(discharge_date),
+    AdDate = ISOdate(year, month_num, 1, 0, 0, 0, "GMT")
+  ) %>%
   arrange(datazone2011) %>%
   left_join(datazones, by = "datazone2011") %>%
-  mutate(age_group = age_group_2(age)) %>%
-  mutate(financial_year = phsmethods::extract_fin_year(discharge_date)) %>%
+  mutate(
+    age_group = age_group_2(age),
+    financial_year = phsmethods::extract_fin_year(discharge_date)
+  ) %>%
   drop_na(financial_year) %>%
   group_by(financial_year, hscp2019name, hscp_locality, age_group) %>%
   summarise(admissions = n()) %>%
@@ -350,29 +364,23 @@ smr_readmissions <- read_dataframe %>%
   mutate(discharges = 1) %>%
   left_join(deaths, by = "link_no") %>%
   mutate(
-    discharge_dead = if_else(startsWith(discharge_type, "4"), 1, 0)
-  ) %>%
-  mutate(
+    discharge_dead = if_else(startsWith(discharge_type, "4"), 1, 0),
     discharge_to_death = time_length(
       interval(discharge_date, date_of_death),
       unit = "day"
-    )
-  ) %>%
-  mutate(
+    ),
     discharge_dead = if_else(
       discharge_to_death <= 0 &
         date_of_death >= admission_date &
         !(is.na(date_of_death)),
       1,
       discharge_dead
-    )
+    ),
+    discharges = if_else(discharge_dead != 1 & !(is.na(discharge_dead)), 1, 0),
+    year = lubridate::year(discharge_date),
+    month_num = lubridate::month(discharge_date),
+    AdDate = make_datetime(year, month_num, 1)
   ) %>%
-  mutate(
-    discharges = if_else(discharge_dead != 1 & !(is.na(discharge_dead)), 1, 0)
-  ) %>%
-  mutate(year = lubridate::year(discharge_date)) %>%
-  mutate(month_num = lubridate::month(discharge_date)) %>%
-  mutate(AdDate = make_datetime(year, month_num, 1)) %>%
   arrange(datazone2011) %>%
   left_join(datazones, by = "datazone2011") %>%
   mutate(age_group = age_group_2(age)) %>%
@@ -389,10 +397,10 @@ smr_readmissions <- read_dataframe %>%
           28,
       1,
       0
-    )
+    ),
+    read_28 = if_else(is.na(read_28), 0, read_28),
+    financial_year = phsmethods::extract_fin_year(discharge_date)
   ) %>%
-  mutate(read_28 = if_else(is.na(read_28), 0, read_28)) %>%
-  mutate(financial_year = phsmethods::extract_fin_year(discharge_date)) %>%
   drop_na(financial_year) %>%
   group_by(financial_year, hscp2019name, hscp_locality, age_group) %>%
   summarise(
@@ -566,20 +574,22 @@ ppa_id <- smr1_extract %>%
     admission_type %in% c(30, 31, 32, 33, 34, 35, 36, 38, 39, 20, 21, 22, 18)
   ) %>% # AR - added 18 (planned transfers) and removed 37 as discovery metadata
 
-  mutate(op1a13 = substr(main_condition, 1, 3)) %>%
-  mutate(d1c14 = substr(main_condition, 1, 4)) %>%
-  mutate(d2c14 = substr(other_condition_1, 1, 4)) %>%
-  mutate(d3c14 = substr(other_condition_2, 1, 4)) %>%
-  mutate(d4c14 = substr(other_condition_3, 1, 4)) %>%
-  mutate(d5c14 = substr(other_condition_4, 1, 4)) %>%
-  mutate(d6c14 = substr(other_condition_5, 1, 4)) %>%
-  mutate(d1c13 = substr(d1c14, 1, 3)) %>%
-  mutate(d2c13 = substr(d2c14, 1, 3)) %>%
-  mutate(d3c13 = substr(d3c14, 1, 3)) %>%
-  mutate(d4c13 = substr(d4c14, 1, 3)) %>%
-  mutate(d5c13 = substr(d5c14, 1, 3)) %>%
-  mutate(d6c13 = substr(d6c14, 1, 3)) %>%
   mutate(
+    # Derive diagnosis code prefixes.
+    op1a13 = substr(main_condition, 1, 3),
+    d1c14 = substr(main_condition, 1, 4),
+    d2c14 = substr(other_condition_1, 1, 4),
+    d3c14 = substr(other_condition_2, 1, 4),
+    d4c14 = substr(other_condition_3, 1, 4),
+    d5c14 = substr(other_condition_4, 1, 4),
+    d6c14 = substr(other_condition_5, 1, 4),
+    d1c13 = substr(d1c14, 1, 3),
+    d2c13 = substr(d2c14, 1, 3),
+    d3c13 = substr(d3c14, 1, 3),
+    d4c13 = substr(d4c14, 1, 3),
+    d5c13 = substr(d5c14, 1, 3),
+    d6c13 = substr(d6c14, 1, 3),
+    # Replace missing codes before identifying conditions.
     op1a13 = replace_na(op1a13, "0"),
     d1c14 = replace_na(d1c14, "0"),
     d2c14 = replace_na(d2c14, "0"),
@@ -592,22 +602,17 @@ ppa_id <- smr1_extract %>%
     d3c13 = replace_na(d3c13, "0"),
     d4c13 = replace_na(d4c13, "0"),
     d5c13 = replace_na(d5c13, "0"),
-    d6c13 = replace_na(d6c13, "0")
-  ) %>%
-  mutate(
+    d6c13 = replace_na(d6c13, "0"),
+    # Identify potentially preventable admission conditions.
     ent = ifelse(
       (d1c13 %in%
         c("H66", "J06") |
         d1c14 %in% c("J028", "J029", "J038", "J039", "J321")),
       1,
       0
-    )
-  ) %>%
-  mutate(
-    dent = ifelse(d1c13 %in% c("K02", "K03", "K04", "K05", "K06", "K08"), 1, 0)
-  ) %>%
-  mutate(conv = ifelse(d1c13 %in% c("G40", "G41", "R56", "O15"), 1, 0)) %>%
-  mutate(
+    ),
+    dent = ifelse(d1c13 %in% c("K02", "K03", "K04", "K05", "K06", "K08"), 1, 0),
+    conv = ifelse(d1c13 %in% c("G40", "G41", "R56", "O15"), 1, 0),
     gang = ifelse(
       (d1c13 == "R02" |
         d2c13 == "R02" |
@@ -617,52 +622,40 @@ ppa_id <- smr1_extract %>%
         d6c13 == "R02"),
       1,
       0
-    )
-  ) %>%
-  mutate(
+    ),
     nutridef = ifelse(
       (d1c13 %in%
         c("E40", "E41", "E43") |
         d1c14 %in% c("E550", "E643", "M833")),
       1,
       0
-    )
-  ) %>%
-  mutate(
+    ),
     dehyd = ifelse(
       (d1c13 == "E86" | d1c14 %in% c("K522", "K528", "K529")),
       1,
       0
-    )
-  ) %>%
-  mutate(pyelon = ifelse(d1c13 %in% c("N10", "N11", "N12"), 1, 0)) %>%
-  mutate(
+    ),
+    pyelon = ifelse(d1c13 %in% c("N10", "N11", "N12"), 1, 0),
     perf = ifelse(
       (d1c13 %in%
         c("K25", "K26", "K27", "K28") &
         substr(d1c14, 4, 4) %in% c("0", "1", "2", "4", "5", "6")),
       1,
       0
-    )
-  ) %>%
-  mutate(
+    ),
     cell = ifelse(
       (d1c13 %in%
         c("L03", "L04") |
         d1c14 %in% c("L080", "L088", "L089", "L980")),
       1,
       0
-    )
-  ) %>%
-  mutate(
+    ),
     cell = ifelse(
       cell == 1 & op1a13 %in% c("S06", "S57", "S68", "S70", "W90", "X11"),
       0,
       cell
-    )
-  ) %>%
-  mutate(pelvic = ifelse(d1c13 %in% c("N70", "N73"), 1, 0)) %>%
-  mutate(
+    ),
+    pelvic = ifelse(d1c13 %in% c("N70", "N73"), 1, 0),
     flu = ifelse(
       (d1c13 %in%
         c("J10", "J11", "J13") |
@@ -679,9 +672,7 @@ ppa_id <- smr1_extract %>%
         d6c14 == "J181"),
       1,
       0
-    )
-  ) %>%
-  mutate(
+    ),
     othvacc = ifelse(
       (d1c13 %in%
         c("A35", "A36", "A80", "B05", "B06", "B26") |
@@ -698,11 +689,9 @@ ppa_id <- smr1_extract %>%
         d6c14 %in% c("A370", "A379", "B161", "B169")),
       1,
       0
-    )
-  ) %>%
-  mutate(iron = ifelse(d1c14 %in% c("D501", "D508", "D509"), 1, 0)) %>%
-  mutate(asthma = ifelse(d1c13 %in% c("J45", "J46"), 1, 0)) %>%
-  mutate(
+    ),
+    iron = ifelse(d1c14 %in% c("D501", "D508", "D509"), 1, 0),
+    asthma = ifelse(d1c13 %in% c("J45", "J46"), 1, 0),
     diabetes = ifelse(
       (d1c13 == "E10" & d1c14 != "E109") |
         (d1c13 == "E11" & d1c14 != "E119") |
@@ -736,45 +725,33 @@ ppa_id <- smr1_extract %>%
         (d6c13 == "E14" & d6c14 != "E149"),
       1,
       0
-    )
-  ) %>%
-  mutate(hypert = ifelse((d1c13 == "I10" | d1c14 == "I119"), 1, 0)) %>%
-  mutate(
+    ),
+    hypert = ifelse((d1c13 == "I10" | d1c14 == "I119"), 1, 0),
     hypert = ifelse(
       (hypert == 1 &
         (op1a13 %in% range("K01", "K50") | op1a13 %in% c("K56", "K60", "K61"))),
       0,
       hypert
-    )
-  ) %>%
-  mutate(angina = ifelse(d1c13 == "I20", 1, 0)) %>%
-  mutate(
+    ),
+    angina = ifelse(d1c13 == "I20", 1, 0),
     angina = ifelse(
       (angina == 1 & op1a13 %in% c("K40", "K45", "K49", "K60", "K65", "K66")),
       0,
       angina
-    )
-  ) %>%
-  mutate(
+    ),
     copd = ifelse(
       (d1c13 %in% c("J41", "J42", "J43", "J44")) |
         (d1c13 == "J20" & d2c13 %in% c("J41", "J42", "J43", "J44")),
       1,
       0
-    )
-  ) %>%
-  mutate(
-    chf = ifelse((d1c13 == "I50" | d1c13 == "J81" | d1c14 == "I110"), 1, 0)
-  ) %>%
-  mutate(
+    ),
+    chf = ifelse((d1c13 == "I50" | d1c13 == "J81" | d1c14 == "I110"), 1, 0),
     chf = ifelse(
       chf == 1 &
         (op1a13 %in% range("K01", "K50") | op1a13 %in% c("K56", "K60", "K61")),
       0,
       chf
-    )
-  ) %>%
-  mutate(
+    ),
     allcond = ifelse(
       (ent == 1 |
         dent == 1 |
@@ -903,8 +880,10 @@ ppa <- ppa_id %>%
   arrange(link_no, cis_marker) %>%
   mutate(financial_year = phsmethods::extract_fin_year(dod)) %>%
   drop_na(financial_year) %>%
-  mutate(age_group = age_group_2(age)) %>%
-  mutate(admissions = 1) %>%
+  mutate(
+    age_group = age_group_2(age),
+    admissions = 1
+  ) %>%
   group_by(financial_year, age_group, hscp2019name, hscp_locality) %>%
   summarise(admissions = sum(admissions)) %>%
   drop_na(hscp2019name, age_group) %>%
