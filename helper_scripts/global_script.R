@@ -776,17 +776,17 @@ save_dataframes_to_excel <- function(dataframes, sheet_names, file_path) {
 # flextable function
 
 lp_flextable_theme <- function(ft) {
-  ft %>%
-    bold(part = "header") %>%
-    bg(bg = "#43358B", part = "header") %>%
-    color(color = "white", part = "header") %>%
-    height(height = 0.236, part = "body") %>%
-    hrule(rule = "atleast", part = "body") %>%
-    align(align = "center", part = "header") %>%
-    valign(valign = "center", part = "header") %>%
-    valign(valign = "top", part = "body") %>%
-    colformat_num(big.mark = "") %>%
-    fontsize(size = 10, part = "all") %>%
+  ft |>
+    bold(part = "header") |>
+    bg(bg = "#43358B", part = "header") |>
+    color(color = "white", part = "header") |>
+    height(height = 0.236, part = "body") |>
+    hrule(rule = "atleast", part = "body") |>
+    align(align = "center", part = "header") |>
+    valign(valign = "center", part = "header") |>
+    valign(valign = "top", part = "body") |>
+    colformat_num(big.mark = "") |>
+    fontsize(size = 10, part = "all") |>
     border(
       border = fp_border_default(color = "#000000", width = 0.5),
       part = "all"
@@ -927,8 +927,8 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
   # Appendices ----
   source("helper_scripts/tables_for_appendix.R")
 
-  chapters_oi_name <- chapters_oi %>%
-    gsub(".Rmd", "", .) %>%
+  chapters_oi_name <- chapters_oi |>
+    gsub(pattern = ".Rmd", replacement = "", x = _) |>
     paste(collapse = " ")
 
   # read _bookdown.yaml file
