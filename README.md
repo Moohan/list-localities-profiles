@@ -26,7 +26,7 @@ This is the code used to produce the Locality Profiles.
 
 Here are some important files and scripts to be aware of:
 
-- **`Master RMarkdown Document & Render Code/Global Script.R`**: Loads packages and defines shared functions, including `build_profiles()` and optional data workbook and SDC generation.
+- **`Master RMarkdown Document & Render Code/Global Script.R`**: Loads packages and defines shared functions, including `build_profiles()` and optional data workbook and SDC generation. ScotPHO charts use `ggtext` and `htmltools` for supported axis-label highlighting; install `ggtext` if it is not already available.
   
 - **`Build Profiles.R`**: Select HSCPs and set `create_sdc` and `create_data_workbook` (both `FALSE` by default). Word files go to `Profiles Output`, with optional Excel workbooks in its `SDC` and `background data` subdirectories. These require `openxlsx2` and `openxlsx`, respectively.
 
