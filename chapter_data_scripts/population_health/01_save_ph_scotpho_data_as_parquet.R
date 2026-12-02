@@ -34,8 +34,7 @@ data_extract_file <- dir_ls(
 )
 
 # Error if there's not a single file
-stopifnot(file_exists(data_extract_file))
-stopifnot(length(data_extract_file) == 1)
+stopifnot(file_exists(data_extract_file), length(data_extract_file) == 1)
 
 # Read the data and split (nest) it by indicator so we can write out each one separately
 read_parquet(data_extract_file) |>
