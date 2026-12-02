@@ -5,9 +5,6 @@
 
 ####################### SECTION 1: Packages, file paths, etc #########################
 
-## Libraries
-library(reshape2)
-
 # Source in global functions/themes script
 #source("helper_scripts/global_script.R")
 
@@ -148,7 +145,11 @@ pop_breakdown <- pops %>%
     year == max(year)
   ) %>%
   select(-year, -hscp_locality, -total_pop, -hscp2019name, -Pop65Plus) %>%
-  reshape2::melt(id.vars = "sex") %>%
+  pivot_longer(
+    cols = -sex,
+    names_to = "variable",
+    cols_vary = "slowest"
+  ) %>%
   mutate(
     variable = gsub(
       "_",
@@ -278,11 +279,12 @@ loc_pops <- pops %>%
   select(-Pop65Plus, -total_pop) %>%
   filter(year == pop_max_year) %>%
   filter(!(hscp_locality %in% c("Partnership Total", "Scotland Total"))) %>%
-  reshape2::melt(
-    id.vars = c("year", "sex", "hscp2019name", "hscp_locality")
+  pivot_longer(
+    cols = -c(year, sex, hscp2019name, hscp_locality),
+    names_to = "age_group",
+    names_transform = list(age_group = forcats::as_factor),
+    cols_vary = "slowest"
   ) %>%
-  rename(age_group = variable) %>%
-  as_tibble() %>%
   select(-year)
 
 # hscp population projection data

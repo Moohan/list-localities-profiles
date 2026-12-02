@@ -2,9 +2,6 @@
 
 # SECTION 1: Packages, file paths, etc ----
 
-## Libraries
-library(reshape2)
-
 # Source in global functions/themes script
 # source("helper_scripts/global_script.R")
 
@@ -249,7 +246,12 @@ simd_domains <- simd2020 %>%
     housing,
     total_pop
   ) %>%
-  reshape2::melt(id.vars = "total_pop") %>%
+  pivot_longer(
+    cols = -total_pop,
+    names_to = "variable",
+    names_transform = list(variable = forcats::as_factor),
+    cols_vary = "slowest"
+  ) %>%
   group_by(variable, value) %>%
   summarise(total_pop = sum(total_pop)) %>%
   ggplot(aes(
@@ -327,7 +329,12 @@ pop_16_20 <- pop_raw_data %>%
 simd2016_dom <- simd2016_dom %>%
   left_join(pop_16_20, by = join_by(datazone2011)) %>%
   select(datazone2011, contains("_16")) %>%
-  reshape2::melt(id.vars = c("datazone2011", "pop_16")) %>%
+  pivot_longer(
+    cols = -c(datazone2011, pop_16),
+    names_to = "variable",
+    names_transform = list(variable = forcats::as_factor),
+    cols_vary = "slowest"
+  ) %>%
   group_by(variable) %>%
   mutate(total_pop = sum(pop_16)) %>%
   group_by(variable, value) %>%
@@ -345,7 +352,12 @@ simd2016_dom <- simd2016_dom %>%
 simd2020_dom <- simd2020_dom %>%
   left_join(pop_16_20, by = join_by(datazone2011)) %>%
   select(datazone2011, contains("_20")) %>%
-  reshape2::melt(id.vars = c("datazone2011", "pop_20")) %>%
+  pivot_longer(
+    cols = -c(datazone2011, pop_20),
+    names_to = "variable",
+    names_transform = list(variable = forcats::as_factor),
+    cols_vary = "slowest"
+  ) %>%
   group_by(variable) %>%
   mutate(total_pop = sum(pop_20)) %>%
   group_by(variable, value) %>%
