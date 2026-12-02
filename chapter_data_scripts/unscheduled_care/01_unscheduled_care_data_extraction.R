@@ -580,19 +580,10 @@ ppa_id <- smr1_extract %>%
   mutate(d5c13 = substr(d5c14, 1, 3)) %>%
   mutate(d6c13 = substr(d6c14, 1, 3)) %>%
   mutate(
-    op1a13 = replace_na(op1a13, "0"),
-    d1c14 = replace_na(d1c14, "0"),
-    d2c14 = replace_na(d2c14, "0"),
-    d3c14 = replace_na(d3c14, "0"),
-    d4c14 = replace_na(d4c14, "0"),
-    d5c14 = replace_na(d5c14, "0"),
-    d6c14 = replace_na(d6c14, "0"),
-    d1c13 = replace_na(d1c13, "0"),
-    d2c13 = replace_na(d2c13, "0"),
-    d3c13 = replace_na(d3c13, "0"),
-    d4c13 = replace_na(d4c13, "0"),
-    d5c13 = replace_na(d5c13, "0"),
-    d6c13 = replace_na(d6c13, "0")
+    across(
+      c(op1a13, d1c14:d6c14, d1c13:d6c13),
+      ~ replace_na(.x, "0")
+    )
   ) %>%
   mutate(
     ent = ifelse(
