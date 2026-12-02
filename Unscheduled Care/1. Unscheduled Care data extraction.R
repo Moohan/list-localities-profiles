@@ -284,13 +284,15 @@ deaths <- deaths_extract |>
 
 smr_falls <- smr1_extract |>
   filter(admission_type %in% c(33, 34, 35)) |>
-  (\(data) mutate(
-    data,
-    fall_flag = purrr::pmap_dbl(
-      select(data, contains("condition")),
-      ~ any(grepl("^W[00-19]", c(...)), na.rm = TRUE) * 1
+  (\(data) {
+    mutate(
+      data,
+      fall_flag = purrr::pmap_dbl(
+        select(data, contains("condition")),
+        ~ any(grepl("^W[00-19]", c(...)), na.rm = TRUE) * 1
+      )
     )
-  ))() |>
+  })() |>
   filter(fall_flag == 1) |>
   select(-fall_flag) |>
   rename(datazone2011 = datazone_2011, age = age_in_years) |>

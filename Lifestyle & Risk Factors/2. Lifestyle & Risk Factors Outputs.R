@@ -231,14 +231,14 @@ alcohol_hosp_time_trend
 
 ## Bar chart
 alcohol_hosp_bar <- scotpho_bar_chart(
-    data = alcohol_hosp,
-    chart_title = paste0(
-      "Alcohol-related Hospital Admissions by Area, ",
-      max(alcohol_hosp$period_short)
-    ),
-    xaxis_title = "Alcohol-related admissions (Standardised rates per 100,000)",
-    locality = LOCALITY
-  )
+  data = alcohol_hosp,
+  chart_title = paste0(
+    "Alcohol-related Hospital Admissions by Area, ",
+    max(alcohol_hosp$period_short)
+  ),
+  xaxis_title = "Alcohol-related admissions (Standardised rates per 100,000)",
+  locality = LOCALITY
+)
 
 alcohol_hosp_bar
 
@@ -315,14 +315,14 @@ alcohol_deaths_time_trend
 
 ## Bar chart
 alcohol_deaths_bar <- scotpho_bar_chart(
-    data = alcohol_deaths,
-    chart_title = paste0(
-      "Alcohol-specific Deaths by Area, ",
-      max(alcohol_deaths$period_short)
-    ),
-    xaxis_title = "Alcohol-specific deaths (Standardised rates per 100,000)",
-    locality = LOCALITY
-  )
+  data = alcohol_deaths,
+  chart_title = paste0(
+    "Alcohol-specific Deaths by Area, ",
+    max(alcohol_deaths$period_short)
+  ),
+  xaxis_title = "Alcohol-specific deaths (Standardised rates per 100,000)",
+  locality = LOCALITY
+)
 
 alcohol_deaths_bar
 
@@ -400,14 +400,14 @@ bowel_screening_time_trend
 
 ## Bar chart
 bowel_screening_bar <- scotpho_bar_chart(
-    data = bowel_screening,
-    chart_title = paste0(
-      "Bowel Screening Uptake by Area, ",
-      max(bowel_screening$period_short)
-    ),
-    xaxis_title = "Bowel screening uptake (%)",
-    locality = LOCALITY
-  )
+  data = bowel_screening,
+  chart_title = paste0(
+    "Bowel Screening Uptake by Area, ",
+    max(bowel_screening$period_short)
+  ),
+  xaxis_title = "Bowel screening uptake (%)",
+  locality = LOCALITY
+)
 
 bowel_screening_bar
 
