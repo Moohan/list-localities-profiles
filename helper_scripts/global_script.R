@@ -1614,7 +1614,14 @@ build_profiles <- function(
 # Report the completed build and raise an error if any outputs are missing.
 report_build_outcome <- function(outcome) {
   outputs <- bind_rows(
-    mutate(outcome$results, type = "Word", name = locality, status, error, .keep = "none"),
+    mutate(
+      outcome$results,
+      type = "Word",
+      name = locality,
+      status,
+      error,
+      .keep = "none"
+    ),
     mutate(
       outcome$workbook_results,
       type = if_else(type == "sdc", "SDC", "Background workbook"),
