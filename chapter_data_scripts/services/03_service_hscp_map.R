@@ -10,7 +10,7 @@
 # lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
 
 ## Source in functions code (for testing only)
-# source("profile_builder/global_script.R")
+# source("helper_scripts/global_script.R")
 
 ## Select a locality based on the HSCP (for source code "2. Services Outputs" to run - it does not matter which one is chosen)
 # LOCALITY <- read_in_localities() |>
