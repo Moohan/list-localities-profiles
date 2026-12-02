@@ -36,6 +36,24 @@ Run the scripts from the root of the repository.
 
 Repository paths use lowercase snake_case; R and RMarkdown extensions retain their conventional capitalisation. The names of folders and files on the Stats drive have not changed. Publication-script changes to support the new workbook output directories are tracked separately.
 
+### Shiny profile builder
+
+Open the repository in Posit Workbench (RStudio Pro or Positron Pro) and run from the repository root:
+
+```r
+shiny::runApp()
+```
+
+The application uses the existing profile-generation functions. Choose one or more HSCPs or localities, or select All Scotland to build every locality profile. Optional SDC and background data workbooks are available for HSCP and All Scotland builds. All Scotland builds require confirmation. Existing outputs are listed with their modification times and require approval before replacement. The job table shows all active jobs and the 20 most recent submissions, including progress, recorded errors and paths relative to the output directory.
+
+In addition to the usual profile dependencies, the app needs `shiny`, `bslib`, `processx` and `filelock`. The PHS purple theme uses `phsstyles`. The first run creates a shared `Profile Build Queue` directory beside `Profiles Output`, containing `jobs.csv` and two lock files. This directory and its contents must be writable by LIST_analytics members; the Stats filesystem must support cross-host advisory file locks and same-filesystem atomic renames. Set up the directory and its lock files from one analyst session initially, before other analysts open the app. Do not delete the lock files while the app is in use or edit the CSV while a worker is running.
+
+An open app starts a background Rscript process that drains the shared queue in submission order. The worker runs under the account and repository checkout of the analyst whose app starts it, not necessarily the requester. All analysts should use the same repository revision and have the normal permissions and package dependencies for building profiles. The requester is the authenticated Shiny username where available, otherwise the Workbench login. Closing the browser does not intentionally stop the worker, but stopping the Workbench session or container may do so. When another worker can acquire the lock, interrupted running jobs are marked failed, and queued jobs resume. Resubmit interrupted jobs manually.
+
+The standalone `build_profiles.R` remains unchanged and does not participate in the Shiny queue: avoid standalone builds targeting the same files while the worker is running. A queued job without overwrite approval will fail if its outputs appear before it starts. Approved jobs may replace their requested outputs when they run. File-level Git provenance and automatic log rotation are deferred; the full job history remains in the CSV. No files are copied to Final Profiles by the app.
+
+For deployment testing, run Word-only and all-output builds, check duplicate submissions and overwrite confirmation, submit from two analyst accounts, confirm that All Scotland requires approval, disconnect the browser during a build and interrupt a worker to verify recovery. Verify shared file permissions and locking on the actual Stats mount before wider use. Posit Connect deployment will require confirming the service account and filesystem configuration separately.
+
 ## Contributors ✨
 
 Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/docs/en/emoji-key)):
