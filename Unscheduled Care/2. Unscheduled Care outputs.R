@@ -61,18 +61,15 @@ populations <- read_in_dz_pops()
 #populations <- rbind(populations, populations_proxy_year)
 
 # compute age bands
-populations$"Pop0_17" <- rowSums(subset(populations, select = age0:age17))
-populations$"Pop18_44" <- rowSums(subset(populations, select = age18:age44))
-populations$"Pop45_64" <- rowSums(subset(populations, select = age45:age64))
-populations$"Pop65_74" <- rowSums(subset(populations, select = age65:age74))
-populations$"Pop75Plus" <- rowSums(subset(
+populations <- mutate(
   populations,
-  select = age75:age90plus
-))
-populations$"Pop65Plus" <- rowSums(subset(
-  populations,
-  select = age65:age90plus
-))
+  Pop0_17 = rowSums(pick(age0:age17)),
+  Pop18_44 = rowSums(pick(age18:age44)),
+  Pop45_64 = rowSums(pick(age45:age64)),
+  Pop65_74 = rowSums(pick(age65:age74)),
+  Pop75Plus = rowSums(pick(age75:age90plus)),
+  Pop65Plus = rowSums(pick(age65:age90plus))
+)
 
 pops <- populations %>%
   select(
