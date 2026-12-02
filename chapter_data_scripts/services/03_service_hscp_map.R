@@ -19,7 +19,9 @@
 #   pull(hscp_locality)
 
 ## Source the data manipulation script for services
-source("chapter_data_scripts/services/02_services_data_manipulation_and_table.R")
+source(
+  "chapter_data_scripts/services/02_services_data_manipulation_and_table.R"
+)
 
 # 1. Set up ----
 

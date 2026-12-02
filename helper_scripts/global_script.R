@@ -863,17 +863,25 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
     source("chapter_data_scripts/households/households_code.R")
 
     # Services ----
-    source("chapter_data_scripts/services/02_services_data_manipulation_and_table.R")
+    source(
+      "chapter_data_scripts/services/02_services_data_manipulation_and_table.R"
+    )
     source("chapter_data_scripts/services/03_service_hscp_map.R")
 
     # Population Health ----
-    source("chapter_data_scripts/population_health/03_population_health_outputs.R")
+    source(
+      "chapter_data_scripts/population_health/03_population_health_outputs.R"
+    )
 
     # Lifestyle & Risk Factors ----
-    source("chapter_data_scripts/lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R")
+    source(
+      "chapter_data_scripts/lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R"
+    )
 
     # Unscheduled Care ----
-    source("chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R")
+    source(
+      "chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R"
+    )
   } else {
     if ("demographics.Rmd" %in% chapters_oi) {
       # Demographics ----
@@ -888,13 +896,17 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
 
     if ("services.Rmd" %in% chapters_oi) {
       # Services ----
-      source("chapter_data_scripts/services/02_services_data_manipulation_and_table.R")
+      source(
+        "chapter_data_scripts/services/02_services_data_manipulation_and_table.R"
+      )
       source("chapter_data_scripts/services/03_service_hscp_map.R")
     }
 
     if ("population_health.Rmd" %in% chapters_oi) {
       # Population Health ----
-      source("chapter_data_scripts/population_health/03_population_health_outputs.R")
+      source(
+        "chapter_data_scripts/population_health/03_population_health_outputs.R"
+      )
     }
 
     if ("lifestyle_risk_factors.Rmd" %in% chapters_oi) {
@@ -906,7 +918,9 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
 
     if ("unscheduled_care.Rmd" %in% chapters_oi) {
       # Unscheduled Care ----
-      source("chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R")
+      source(
+        "chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R"
+      )
     }
   }
 
