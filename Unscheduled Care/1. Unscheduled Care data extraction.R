@@ -350,7 +350,7 @@ smr_readmissions <- read_dataframe %>%
   mutate(discharges = 1) %>%
   left_join(deaths, by = "link_no") %>%
   mutate(
-    discharge_dead = if_else(startsWith(discharge_type, "4"), 1, 0)
+    discharge_dead = as.numeric(startsWith(discharge_type, "4"))
   ) %>%
   mutate(
     discharge_to_death = time_length(
@@ -368,7 +368,7 @@ smr_readmissions <- read_dataframe %>%
     )
   ) %>%
   mutate(
-    discharges = if_else(discharge_dead != 1 & !(is.na(discharge_dead)), 1, 0)
+    discharges = as.numeric(discharge_dead != 1 & !(is.na(discharge_dead)))
   ) %>%
   mutate(year = lubridate::year(discharge_date)) %>%
   mutate(month_num = lubridate::month(discharge_date)) %>%
@@ -378,7 +378,7 @@ smr_readmissions <- read_dataframe %>%
   mutate(age_group = age_group_2(age)) %>%
   arrange(link_no, desc(discharge_date), desc(cis_marker)) %>%
   mutate(
-    read_28 = if_else(
+    read_28 = as.numeric(
       link_no == lag(link_no) &
         lag(admission_type) %in%
           c(20, 21, 22, 30, 31, 32, 33, 34, 35, 36, 38, 39) &
@@ -386,9 +386,7 @@ smr_readmissions <- read_dataframe %>%
           interval(discharge_date, lag(admission_date)),
           unit = "day"
         ) <=
-          28,
-      1,
-      0
+          28
     )
   ) %>%
   mutate(read_28 = if_else(is.na(read_28), 0, read_28)) %>%
@@ -595,63 +593,51 @@ ppa_id <- smr1_extract %>%
     d6c13 = replace_na(d6c13, "0")
   ) %>%
   mutate(
-    ent = ifelse(
+    ent = as.numeric(
       (d1c13 %in%
         c("H66", "J06") |
-        d1c14 %in% c("J028", "J029", "J038", "J039", "J321")),
-      1,
-      0
+        d1c14 %in% c("J028", "J029", "J038", "J039", "J321"))
     )
   ) %>%
   mutate(
-    dent = ifelse(d1c13 %in% c("K02", "K03", "K04", "K05", "K06", "K08"), 1, 0)
+    dent = as.numeric(d1c13 %in% c("K02", "K03", "K04", "K05", "K06", "K08"))
   ) %>%
-  mutate(conv = ifelse(d1c13 %in% c("G40", "G41", "R56", "O15"), 1, 0)) %>%
+  mutate(conv = as.numeric(d1c13 %in% c("G40", "G41", "R56", "O15"))) %>%
   mutate(
-    gang = ifelse(
+    gang = as.numeric(
       (d1c13 == "R02" |
         d2c13 == "R02" |
         d3c13 == "R02" |
         d4c13 == "R02" |
         d5c13 == "R02" |
-        d6c13 == "R02"),
-      1,
-      0
+        d6c13 == "R02")
     )
   ) %>%
   mutate(
-    nutridef = ifelse(
+    nutridef = as.numeric(
       (d1c13 %in%
         c("E40", "E41", "E43") |
-        d1c14 %in% c("E550", "E643", "M833")),
-      1,
-      0
+        d1c14 %in% c("E550", "E643", "M833"))
     )
   ) %>%
   mutate(
-    dehyd = ifelse(
-      (d1c13 == "E86" | d1c14 %in% c("K522", "K528", "K529")),
-      1,
-      0
+    dehyd = as.numeric(
+      (d1c13 == "E86" | d1c14 %in% c("K522", "K528", "K529"))
     )
   ) %>%
-  mutate(pyelon = ifelse(d1c13 %in% c("N10", "N11", "N12"), 1, 0)) %>%
+  mutate(pyelon = as.numeric(d1c13 %in% c("N10", "N11", "N12"))) %>%
   mutate(
-    perf = ifelse(
+    perf = as.numeric(
       (d1c13 %in%
         c("K25", "K26", "K27", "K28") &
-        substr(d1c14, 4, 4) %in% c("0", "1", "2", "4", "5", "6")),
-      1,
-      0
+        substr(d1c14, 4, 4) %in% c("0", "1", "2", "4", "5", "6"))
     )
   ) %>%
   mutate(
-    cell = ifelse(
+    cell = as.numeric(
       (d1c13 %in%
         c("L03", "L04") |
-        d1c14 %in% c("L080", "L088", "L089", "L980")),
-      1,
-      0
+        d1c14 %in% c("L080", "L088", "L089", "L980"))
     )
   ) %>%
   mutate(
@@ -661,9 +647,9 @@ ppa_id <- smr1_extract %>%
       cell
     )
   ) %>%
-  mutate(pelvic = ifelse(d1c13 %in% c("N70", "N73"), 1, 0)) %>%
+  mutate(pelvic = as.numeric(d1c13 %in% c("N70", "N73"))) %>%
   mutate(
-    flu = ifelse(
+    flu = as.numeric(
       (d1c13 %in%
         c("J10", "J11", "J13") |
         d2c13 %in% c("J10", "J11", "J13") |
@@ -676,13 +662,11 @@ ppa_id <- smr1_extract %>%
         d3c14 == "J181" |
         d4c14 == "J181" |
         d5c14 == "J181" |
-        d6c14 == "J181"),
-      1,
-      0
+        d6c14 == "J181")
     )
   ) %>%
   mutate(
-    othvacc = ifelse(
+    othvacc = as.numeric(
       (d1c13 %in%
         c("A35", "A36", "A80", "B05", "B06", "B26") |
         d2c13 %in% c("A35", "A36", "A80", "B05", "B06", "B26") |
@@ -695,15 +679,13 @@ ppa_id <- smr1_extract %>%
         d3c14 %in% c("A370", "A379", "B161", "B169") |
         d4c14 %in% c("A370", "A379", "B161", "B169") |
         d5c14 %in% c("A370", "A379", "B161", "B169") |
-        d6c14 %in% c("A370", "A379", "B161", "B169")),
-      1,
-      0
+        d6c14 %in% c("A370", "A379", "B161", "B169"))
     )
   ) %>%
-  mutate(iron = ifelse(d1c14 %in% c("D501", "D508", "D509"), 1, 0)) %>%
-  mutate(asthma = ifelse(d1c13 %in% c("J45", "J46"), 1, 0)) %>%
+  mutate(iron = as.numeric(d1c14 %in% c("D501", "D508", "D509"))) %>%
+  mutate(asthma = as.numeric(d1c13 %in% c("J45", "J46"))) %>%
   mutate(
-    diabetes = ifelse(
+    diabetes = as.numeric(
       (d1c13 == "E10" & d1c14 != "E109") |
         (d1c13 == "E11" & d1c14 != "E119") |
         (d1c13 == "E12" & d1c14 != "E129") |
@@ -733,12 +715,10 @@ ppa_id <- smr1_extract %>%
         (d6c13 == "E11" & d6c14 != "E119") |
         (d6c13 == "E12" & d6c14 != "E129") |
         (d6c13 == "E13" & d6c14 != "E139") |
-        (d6c13 == "E14" & d6c14 != "E149"),
-      1,
-      0
+        (d6c13 == "E14" & d6c14 != "E149")
     )
   ) %>%
-  mutate(hypert = ifelse((d1c13 == "I10" | d1c14 == "I119"), 1, 0)) %>%
+  mutate(hypert = as.numeric((d1c13 == "I10" | d1c14 == "I119"))) %>%
   mutate(
     hypert = ifelse(
       (hypert == 1 &
@@ -747,7 +727,7 @@ ppa_id <- smr1_extract %>%
       hypert
     )
   ) %>%
-  mutate(angina = ifelse(d1c13 == "I20", 1, 0)) %>%
+  mutate(angina = as.numeric(d1c13 == "I20")) %>%
   mutate(
     angina = ifelse(
       (angina == 1 & op1a13 %in% c("K40", "K45", "K49", "K60", "K65", "K66")),
@@ -756,15 +736,13 @@ ppa_id <- smr1_extract %>%
     )
   ) %>%
   mutate(
-    copd = ifelse(
+    copd = as.numeric(
       (d1c13 %in% c("J41", "J42", "J43", "J44")) |
-        (d1c13 == "J20" & d2c13 %in% c("J41", "J42", "J43", "J44")),
-      1,
-      0
+        (d1c13 == "J20" & d2c13 %in% c("J41", "J42", "J43", "J44"))
     )
   ) %>%
   mutate(
-    chf = ifelse((d1c13 == "I50" | d1c13 == "J81" | d1c14 == "I110"), 1, 0)
+    chf = as.numeric((d1c13 == "I50" | d1c13 == "J81" | d1c14 == "I110"))
   ) %>%
   mutate(
     chf = ifelse(
@@ -775,7 +753,7 @@ ppa_id <- smr1_extract %>%
     )
   ) %>%
   mutate(
-    allcond = ifelse(
+    allcond = as.numeric(
       (ent == 1 |
         dent == 1 |
         conv == 1 |
@@ -794,9 +772,7 @@ ppa_id <- smr1_extract %>%
         hypert == 1 |
         angina == 1 |
         copd == 1 |
-        chf == 1),
-      1,
-      0
+        chf == 1)
     )
   ) %>%
   filter(allcond == 1)
@@ -831,25 +807,25 @@ ppa <- ppa_id %>%
   ) %>%
   ungroup() %>%
   mutate(
-    ent = ifelse(ent > 0, 1, 0),
-    dent = ifelse(dent > 0, 1, 0),
-    conv = ifelse(conv > 0, 1, 0),
-    gang = ifelse(gang > 0, 1, 0),
-    nutridef = ifelse(nutridef > 0, 1, 0),
-    dehyd = ifelse(dehyd > 0, 1, 0),
-    pyelon = ifelse(pyelon > 0, 1, 0),
-    perf = ifelse(perf > 0, 1, 0),
-    cell = ifelse(cell > 0, 1, 0),
-    pelvic = ifelse(pelvic > 0, 1, 0),
-    flu = ifelse(flu > 0, 1, 0),
-    othvacc = ifelse(othvacc > 0, 1, 0),
-    iron = ifelse(iron > 0, 1, 0),
-    asthma = ifelse(asthma > 0, 1, 0),
-    diabetes = ifelse(diabetes > 0, 1, 0),
-    hypert = ifelse(hypert > 0, 1, 0),
-    angina = ifelse(angina > 0, 1, 0),
-    copd = ifelse(copd > 0, 1, 0),
-    chf = ifelse(chf > 0, 1, 0)
+    ent = as.numeric(ent > 0),
+    dent = as.numeric(dent > 0),
+    conv = as.numeric(conv > 0),
+    gang = as.numeric(gang > 0),
+    nutridef = as.numeric(nutridef > 0),
+    dehyd = as.numeric(dehyd > 0),
+    pyelon = as.numeric(pyelon > 0),
+    perf = as.numeric(perf > 0),
+    cell = as.numeric(cell > 0),
+    pelvic = as.numeric(pelvic > 0),
+    flu = as.numeric(flu > 0),
+    othvacc = as.numeric(othvacc > 0),
+    iron = as.numeric(iron > 0),
+    asthma = as.numeric(asthma > 0),
+    diabetes = as.numeric(diabetes > 0),
+    hypert = as.numeric(hypert > 0),
+    angina = as.numeric(angina > 0),
+    copd = as.numeric(copd > 0),
+    chf = as.numeric(chf > 0)
   ) %>%
   group_by(link_no, cis_marker) %>%
   summarise(
