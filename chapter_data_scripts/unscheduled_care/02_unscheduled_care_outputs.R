@@ -2206,7 +2206,6 @@ rm(
   pops_other_locs,
   pops_other_locs_65plus,
   populations,
-  populations_proxy_year,
   ppa,
   ppa_65plus,
   ppa_total,
