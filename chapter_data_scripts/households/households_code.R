@@ -215,7 +215,12 @@ ctb_plot <- ctb %>%
     y = 1,
     fill = factor(variable, levels = rev(variable))
   )) +
-  geom_col(position = "fill", colour = "black", size = 0.5, orientation = "y") +
+  geom_col(
+    position = "fill",
+    colour = "black",
+    linewidth = 0.5,
+    orientation = "y"
+  ) +
   theme_classic() +
   labs(
     x = "Proportion of Households",
@@ -477,7 +482,6 @@ rm(
   ext_year,
   house_raw_dat,
   house_raw_dat2,
-  i,
   n_occupied,
   n_vacant,
   pal_ctb,

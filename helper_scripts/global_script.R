@@ -8,27 +8,29 @@
 ## Packages for functions ----
 # (** note - should this contain all packages necessary for locality profiles?
 # and automatically installing missing packages?)
-library(data.table)
-library(dplyr)
-library(readr)
-library(tidyr)
-library(ggplot2)
-library(ggrepel)
-library(ggmap)
-library(sf)
-library(stringr)
-library(forcats)
-library(purrr)
-library(janitor)
-library(glue)
-library(fs)
-library(arrow)
-library(phsstyles)
-library(scales)
-library(flextable)
-library(officer)
-library(memoise)
-library(phsmethods)
+suppressPackageStartupMessages({
+  library(data.table)
+  library(dplyr)
+  library(readr)
+  library(tidyr)
+  library(ggplot2)
+  library(ggrepel)
+  library(ggmap)
+  library(sf)
+  library(stringr)
+  library(forcats)
+  library(purrr)
+  library(janitor)
+  library(glue)
+  library(fs)
+  library(arrow)
+  library(phsstyles)
+  library(scales)
+  library(flextable)
+  library(officer)
+  library(memoise)
+  library(phsmethods)
+})
 
 # Prefer dplyr functions if there's a conflict
 conflicted::conflict_prefer_all("dplyr", quiet = TRUE)
@@ -561,6 +563,24 @@ scotpho_time_trend_HSCP <- function(
 # data: data to use for chart
 # chart_title, xaxis_title : titles for chart and x axis
 
+# Format discrete axis labels with supported markdown styling.
+highlight_axis_labels <- function(labels, highlighted, bold = FALSE) {
+  escaped <- htmltools::htmlEscape(labels) |>
+    str_replace_all(fixed("\n"), "<br>")
+  if (bold) {
+    escaped <- if_else(
+      labels %in% highlighted,
+      paste0("<b>", escaped, "</b>"),
+      escaped
+    )
+  }
+  if_else(
+    labels %in% highlighted,
+    paste0('<span style="color:red">', escaped, "</span>"),
+    escaped
+  )
+}
+
 scotpho_bar_chart <- function(data, chart_title, xaxis_title, locality) {
   localities_lookup <- read_in_localities()
   hscp <- get_hscp_from_locality(locality, localities_lookup)
@@ -592,12 +612,14 @@ scotpho_bar_chart <- function(data, chart_title, xaxis_title, locality) {
     geom_bar(colour = "white") +
     scale_fill_manual(values = palette) +
     theme_profiles() +
-    theme(
-      axis.text.y = element_text(
-        colour = if_else(data_for_plot$text_highlight, "red", "black"),
-        face = if_else(data_for_plot$text_highlight, "bold", "plain")
+    scale_y_discrete(labels = \(labels) {
+      highlight_axis_labels(
+        labels,
+        data_for_plot$area_name[data_for_plot$text_highlight],
+        bold = TRUE
       )
-    ) +
+    }) +
+    theme(axis.text.y = ggtext::element_markdown(colour = "black")) +
     labs(
       title = chart_title,
       x = xaxis_title,
@@ -645,11 +667,13 @@ scotpho_bar_chart_HSCP <- function(data, chart_title, xaxis_title, locality) {
     geom_bar(colour = "white") +
     scale_fill_manual(values = palette) +
     theme_profiles() +
-    theme(
-      axis.text.y = element_text(
-        colour = if_else(data_for_plot$text_highlight, "red", "black")
+    scale_y_discrete(labels = \(labels) {
+      highlight_axis_labels(
+        labels,
+        data_for_plot$area_name[data_for_plot$text_highlight]
       )
-    ) +
+    }) +
+    theme(axis.text.y = ggtext::element_markdown(colour = "black")) +
     labs(
       title = chart_title,
       x = xaxis_title,
@@ -824,15 +848,6 @@ add_cover_page <- function(
   xml_elt <- esc_char_document_path |>
     officer::block_pour_docx() |>
     officer::to_wml(add_ns = TRUE)
-
-  # Ensure XML references match sanitized path
-  if (stringr::str_detect(xml_elt, esc_char_document_path)) {
-    xml_elt <- stringr::str_replace_all(
-      xml_elt,
-      stringr::fixed(esc_char_document_path),
-      esc_char_document_path
-    )
-  }
 
   # Merge cover page and report
   cover_page |>
@@ -1496,6 +1511,7 @@ build_profiles <- function(
       new_session = FALSE,
       output_format = "officedown::rdocx_document",
       config_file = "_bookdown.yaml",
+      quiet = TRUE,
       envir = locality_environment
     )
 
