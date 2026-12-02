@@ -69,7 +69,14 @@ simd_2020_dom <- read_rds(path(
     crime = "simd2020v2_crime_quintile"
   )
 
-simd2020 <- merge(simd_2020_all, simd_2020_dom, by = "datazone2011") %>%
+simd2020 <- inner_join(
+  simd_2020_all,
+  simd_2020_dom,
+  by = join_by(datazone2011),
+  relationship = "many-to-many"
+) %>%
+  relocate(datazone2011) %>%
+  arrange(datazone2011) %>%
   left_join(pop_data, by = join_by(datazone2011))
 
 # 2016
@@ -97,7 +104,14 @@ simd_2016_dom <- read_rds(path(
     crime = "simd2016_crime_quintile"
   )
 
-simd2016 <- merge(simd_2016_all, simd_2016_dom, by = "datazone2011") %>%
+simd2016 <- inner_join(
+  simd_2016_all,
+  simd_2016_dom,
+  by = join_by(datazone2011),
+  relationship = "many-to-many"
+) %>%
+  relocate(datazone2011) %>%
+  arrange(datazone2011) %>%
   left_join(lookup_dz, by = join_by(datazone2011))
 
 rm(simd_2020_all, simd_2020_dom, simd_2016_all, simd_2016_dom)
@@ -138,7 +152,14 @@ zones <- read_sf(path(
   rename(datazone2011 = DataZone)
 
 # merge lookup and shapefile
-zones <- merge(zones, lookup_dz, by = "datazone2011")
+zones <- inner_join(
+  zones,
+  lookup_dz,
+  by = join_by(datazone2011),
+  relationship = "many-to-many"
+) %>%
+  relocate(datazone2011) %>%
+  arrange(datazone2011)
 
 # subset for Locality
 zones <- subset(zones, hscp_locality == LOCALITY)
@@ -193,7 +214,14 @@ simd_map_data <- simd2020 %>%
   select(datazone2011, simd)
 
 # merge with shapefile
-zones <- merge(zones, simd_map_data, by = "datazone2011")
+zones <- inner_join(
+  zones,
+  simd_map_data,
+  by = join_by(datazone2011),
+  relationship = "many-to-many"
+) %>%
+  relocate(datazone2011) %>%
+  arrange(datazone2011)
 
 # set colours for simd
 simd_col <- RColorBrewer::brewer.pal(n = 5, name = "RdYlBu")
