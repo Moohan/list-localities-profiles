@@ -11,9 +11,6 @@ import_folder <- paste0(lp_path, "Unscheduled Care/DATA ", ext_year, "/")
 
 ### for testing run global script and locality placeholder below
 
-## Packages
-library(scales)
-
 ## Functions
 #source("Master RMarkdown Document & Render Code/Global Script.R")
 
