@@ -557,4 +557,3 @@ rm(
   min_year_drug_hosp,
   trend_years
 )
-gc()

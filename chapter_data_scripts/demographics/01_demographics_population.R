@@ -622,4 +622,3 @@ rm(
   pop_plot_dat,
   pop_raw_data
 )
-gc()
