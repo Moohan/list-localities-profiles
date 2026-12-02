@@ -22,7 +22,7 @@ ui <- page_fluid(
     radioButtons(
       "mode",
       "Select by",
-      c("HSCP", "Locality"),
+      c("HSCP", "Locality", "All Scotland"),
       inline = TRUE
     ),
     conditionalPanel(
@@ -47,7 +47,7 @@ ui <- page_fluid(
     ),
     p("Word profiles are always generated."),
     conditionalPanel(
-      "input.mode === 'HSCP'",
+      "input.mode !== 'Locality'",
       checkboxInput("sdc", "SDC workbook"),
       checkboxInput("data", "Background data workbook")
     ),
@@ -57,11 +57,10 @@ ui <- page_fluid(
   card(
     card_header("Shared job queue"),
     p(
-      "All active jobs and the 50 most recent submissions. Select any job below for details."
+      "All active jobs and the 20 most recent submissions. Select a job below for details."
     ),
     tableOutput("jobs"),
     selectInput("job_id", "Job details", choices = NULL),
-    actionButton("cancel", "Cancel queued job"),
     verbatimTextOutput("details")
   )
 )
@@ -72,14 +71,17 @@ server <- function(input, output, session) {
     requester <- Sys.getenv("USER", unset = "Unknown")
   }
 
-  jobs <- reactivePoll(
+  jobs <- reactiveFileReader(
     2000,
     session,
-    checkFunc = function() {
-      file.info(fs::path(queue_dir, "jobs.csv"))[, c("mtime", "size")]
-    },
-    valueFunc = function() read_queue(queue_dir)
+    fs::path(queue_dir, "jobs.csv"),
+    function(path) read_queue(dirname(path))
   )
+
+  recent_jobs <- reactive({
+    jobs() |>
+      filter(status %in% c("queued", "running") | row_number() > n() - 20L)
+  })
 
   # Any open application can start the worker; the lock permits only one.
   launch_worker <- function() {
@@ -111,8 +113,14 @@ server <- function(input, output, session) {
   }
 
   observeEvent(input$submit, {
-    by_hscp <- input$mode == "HSCP"
-    areas <- if (by_hscp) input$hscps else input$localities
+    all_scotland <- input$mode == "All Scotland"
+    by_hscp <- input$mode != "Locality"
+    areas <- switch(
+      input$mode,
+      HSCP = input$hscps,
+      Locality = input$localities,
+      "All Scotland" = unique(lookup$hscp2019name)
+    )
     req(areas)
     valid <- if (by_hscp) lookup$hscp2019name else lookup$hscp_locality
     req(all(areas %in% valid))
@@ -132,7 +140,7 @@ server <- function(input, output, session) {
         basename(tempfile("job-"))
       ),
       requester = requester,
-      selection = paste(areas, collapse = "; "),
+      selection = if (all_scotland) "All Scotland" else paste(areas, collapse = "; "),
       localities = paste(localities, collapse = "\n"),
       create_sdc = as.character(sdc),
       create_data_workbook = as.character(data),
@@ -147,21 +155,31 @@ server <- function(input, output, session) {
     )
     files <- requested_files(localities, areas, sdc, data, output_dir)
     existing <- existing_files(files)
-    if (nrow(existing)) {
-      pending(request)
+    overwrite <- nrow(existing) > 0L
+    if (all_scotland || overwrite) {
+      pending(list(request = request, overwrite = overwrite))
       showModal(modalDialog(
-        title = "Overwrite existing outputs?",
-        p("The following requested files already exist:"),
-        tags$ul(lapply(
-          paste(existing$file, existing$modified, sep = " — "),
-          tags$li
-        )),
-        p(
-          "Approval allows replacement of the requested outputs when this job runs."
-        ),
+        title = if (all_scotland) "Build all Scotland profiles?" else "Overwrite existing outputs?",
+        if (all_scotland) {
+          p("This will generate", length(localities), "locality profiles and any selected workbooks. It may take a long time.")
+        },
+        if (overwrite) {
+          tagList(
+            p("The following requested files already exist:"),
+            tags$ul(lapply(
+              paste(existing$file, existing$modified, sep = " — "),
+              tags$li
+            )),
+            p("Approval allows replacement of the requested outputs when this job runs.")
+          )
+        },
         footer = tagList(
           modalButton("Cancel"),
-          actionButton("confirm", "Overwrite and queue", class = "btn-primary")
+          actionButton(
+            "confirm",
+            if (overwrite) "Overwrite and queue" else "Confirm and queue",
+            class = "btn-primary"
+          )
         )
       ))
     } else {
@@ -172,13 +190,12 @@ server <- function(input, output, session) {
   observeEvent(input$confirm, {
     req(pending())
     removeModal()
-    enqueue(pending(), TRUE)
+    enqueue(pending()$request, pending()$overwrite)
     pending(NULL)
   })
 
   output$jobs <- renderTable({
-    jobs() |>
-      filter(status %in% c("queued", "running") | row_number() > n() - 50L) |>
+    recent_jobs() |>
       transmute(
         Selection = selection,
         Requester = requester,
@@ -192,7 +209,7 @@ server <- function(input, output, session) {
   })
 
   observe({
-    entries <- jobs()
+    entries <- recent_jobs()
     choices <- setNames(
       entries$id,
       paste(
@@ -226,20 +243,13 @@ server <- function(input, output, session) {
       "Localities:",
       job$localities,
       "Generated files:",
-      job$outputs,
+      str_remove_all(job$outputs, fixed(paste0(output_dir, "/"))),
       "Errors:",
       job$errors,
       sep = "\n"
     )
   })
 
-  observeEvent(input$cancel, {
-    req(input$job_id)
-    tryCatch(
-      cancel_job(queue_dir, input$job_id),
-      error = function(e) showNotification(conditionMessage(e), type = "error")
-    )
-  })
 }
 
 shinyApp(ui, server)
