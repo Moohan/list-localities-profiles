@@ -152,9 +152,10 @@ server <- function(input, output, session) {
       showModal(modalDialog(
         title = "Overwrite existing outputs?",
         p("The following requested files already exist:"),
-        tags$ul(lapply(seq_len(nrow(existing)), function(i) {
-          tags$li(existing$file[i], " — ", existing$modified[i])
-        })),
+        tags$ul(lapply(
+          paste(existing$file, existing$modified, sep = " — "),
+          tags$li
+        )),
         p(
           "Approval allows replacement of the requested outputs when this job runs."
         ),
@@ -176,18 +177,11 @@ server <- function(input, output, session) {
   })
 
   output$jobs <- renderTable({
-    entries <- jobs()
-    entries <- bind_rows(
-      filter(entries, status %in% c("queued", "running")),
-      slice_tail(entries, n = 50)
-    ) |>
-      distinct(id, .keep_all = TRUE)
-
-    entries |>
+    jobs() |>
+      filter(status %in% c("queued", "running") | row_number() > n() - 50L) |>
       transmute(
         Selection = selection,
         Requester = requester,
-        Word = "Yes",
         SDC = if_else(create_sdc == "TRUE", "Yes", "No"),
         Data = if_else(create_data_workbook == "TRUE", "Yes", "No"),
         Queued = queued,
@@ -221,36 +215,21 @@ server <- function(input, output, session) {
     req(input$job_id)
     job <- filter(jobs(), id == input$job_id)
     req(nrow(job) == 1L)
-    paste0(
-      "Job ID: ",
-      job$id,
-      "\n",
-      "Status: ",
-      job$status,
-      "\n",
-      "Requested by: ",
-      job$requester,
-      "\n",
-      "Queued: ",
-      job$queued,
-      "\n",
-      "Started: ",
-      job$started,
-      "\n",
-      "Ended: ",
-      job$ended,
-      "\n",
-      "Progress: ",
-      job$progress,
-      "\n",
-      "Localities:\n",
+    paste(
+      paste("Job ID:", job$id),
+      paste("Status:", job$status),
+      paste("Requested by:", job$requester),
+      paste("Queued:", job$queued),
+      paste("Started:", job$started),
+      paste("Ended:", job$ended),
+      paste("Progress:", job$progress),
+      "Localities:",
       job$localities,
-      "\n",
-      "Generated files:\n",
+      "Generated files:",
       job$outputs,
-      "\n",
-      "Errors:\n",
-      job$errors
+      "Errors:",
+      job$errors,
+      sep = "\n"
     )
   })
 
