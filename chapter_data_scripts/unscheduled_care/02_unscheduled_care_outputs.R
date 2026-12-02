@@ -180,12 +180,10 @@ loc_pop_age2 <- loc_pop %>%
   )
 
 # populations by area - all ages
-pop_areas_all_ages <- pop_areas %>%
-  filter(age_group == "Total")
+pop_areas_all_ages <- filter(pop_areas, age_group == "Total")
 
 # populations by area - 65+
-pop_areas_65plus <- pop_areas %>%
-  filter(age_group == "65+")
+pop_areas_65plus <- filter(pop_areas, age_group == "65+")
 
 # populations for other localities in the HSCP (for summary table only) - all ages
 pops_other_locs <- inner_join(
@@ -435,8 +433,8 @@ latest_emergency_adm_loc <- emergency_adm_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_emergency_adm_loc1 <- latest_emergency_adm_loc %>% pull(formatted_data)
-latest_emergency_adm_loc2 <- latest_emergency_adm_loc %>% pull(data)
+latest_emergency_adm_loc1 <- pull(latest_emergency_adm_loc, formatted_data)
+latest_emergency_adm_loc2 <- pull(latest_emergency_adm_loc, data)
 
 percent_rate_change <- percent_change_calc(
   latest_emergency_adm_loc2,
@@ -452,8 +450,8 @@ hscp_emergency_adm <- emergency_adm_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hscp_emergency_adm1 <- hscp_emergency_adm %>% pull(formatted_data)
-hscp_emergency_adm2 <- hscp_emergency_adm %>% pull(data)
+hscp_emergency_adm1 <- pull(hscp_emergency_adm, formatted_data)
+hscp_emergency_adm2 <- pull(hscp_emergency_adm, data)
 
 first_fy_hscp <- filter(
   emergency_adm_areas,
@@ -472,8 +470,8 @@ scot_emergency_adm <- emergency_adm_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-scot_emergency_adm1 <- scot_emergency_adm %>% pull(formatted_data)
-scot_emergency_adm2 <- scot_emergency_adm %>% pull(data)
+scot_emergency_adm1 <- pull(scot_emergency_adm, formatted_data)
+scot_emergency_adm2 <- pull(scot_emergency_adm, data)
 
 first_fy_scot <- filter(
   emergency_adm_areas,
@@ -492,8 +490,8 @@ hb_emergency_adm <- emergency_adm_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hb_emergency_adm1 <- hb_emergency_adm %>% pull(formatted_data)
-hb_emergency_adm2 <- hb_emergency_adm %>% pull(data)
+hb_emergency_adm1 <- pull(hb_emergency_adm, formatted_data)
+hb_emergency_adm2 <- pull(hb_emergency_adm, data)
 
 first_fy_hb <- filter(
   emergency_adm_areas,
@@ -534,9 +532,9 @@ latest_ea_max_age <- emergency_adm_age %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_ea_max_age1 <- latest_ea_max_age %>% pull(formatted_data)
-latest_ea_max_age2 <- latest_ea_max_age %>% pull(data)
-age_group_max_ea <- latest_ea_max_age %>% pull(age_group)
+latest_ea_max_age1 <- pull(latest_ea_max_age, formatted_data)
+latest_ea_max_age2 <- pull(latest_ea_max_age, data)
+age_group_max_ea <- pull(latest_ea_max_age, age_group)
 
 first_ea_max_age <- emergency_adm_age %>%
   filter(
@@ -557,9 +555,9 @@ latest_ea_min_age <- emergency_adm_age %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_ea_min_age1 <- latest_ea_min_age %>% pull(formatted_data)
-latest_ea_min_age2 <- latest_ea_min_age %>% pull(data)
-age_group_min_ea <- latest_ea_min_age %>% pull(age_group)
+latest_ea_min_age1 <- pull(latest_ea_min_age, formatted_data)
+latest_ea_min_age2 <- pull(latest_ea_min_age, data)
+age_group_min_ea <- pull(latest_ea_min_age, age_group)
 
 first_ea_min_age <- emergency_adm_age %>%
   filter(
@@ -567,8 +565,8 @@ first_ea_min_age <- emergency_adm_age %>%
   ) %>%
   filter(year == min(year))
 
-first_ea_min_age1 <- first_ea_min_age %>% pull(data)
-min_year_ea_age1 <- first_ea_min_age %>% pull(year)
+first_ea_min_age1 <- pull(first_ea_min_age, data)
+min_year_ea_age1 <- pull(first_ea_min_age, year)
 
 
 min_rate_change_ea <- percent_change_calc(latest_ea_min_age2, first_ea_min_age1)
@@ -633,8 +631,8 @@ first_fy_rate_ubd <- filter(
 latest_bed_days_loc <- bed_days_areas %>%
   filter(location == LOCALITY, year == max(year)) %>%
   mutate(formatted_data = format(data, big.mark = ","))
-latest_bed_days_loc1 <- latest_bed_days_loc %>% pull(formatted_data)
-latest_bed_days_loc2 <- latest_bed_days_loc %>% pull(data)
+latest_bed_days_loc1 <- pull(latest_bed_days_loc, formatted_data)
+latest_bed_days_loc2 <- pull(latest_bed_days_loc, data)
 
 rate_change_ubd <- percent_change_calc(latest_bed_days_loc2, first_fy_rate_ubd)
 word_change_ubd <- word_change_calc(latest_bed_days_loc2, first_fy_rate_ubd)
@@ -649,8 +647,8 @@ hscp_bed_days <- bed_days_areas %>%
   filter(location == HSCP, year == max(year)) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hscp_bed_days1 <- hscp_bed_days %>% pull(formatted_data)
-hscp_bed_days2 <- hscp_bed_days %>% pull(data)
+hscp_bed_days1 <- pull(hscp_bed_days, formatted_data)
+hscp_bed_days2 <- pull(hscp_bed_days, data)
 
 hscp_rate_ubd <- percent_change_calc(hscp_bed_days2, first_fy_hscp_ubd)
 hscp_change_ubd <- word_change_calc(hscp_bed_days2, first_fy_hscp_ubd)
@@ -666,8 +664,8 @@ scot_bed_days <- bed_days_areas %>%
   filter(location == "Scotland", year == max(year)) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-scot_bed_days1 <- scot_bed_days %>% pull(formatted_data)
-scot_bed_days2 <- scot_bed_days %>% pull(data)
+scot_bed_days1 <- pull(scot_bed_days, formatted_data)
+scot_bed_days2 <- pull(scot_bed_days, data)
 
 scot_rate_ubd <- percent_change_calc(scot_bed_days2, first_fy_scot_ubd)
 scot_change_ubd <- word_change_calc(scot_bed_days2, first_fy_scot_ubd)
@@ -680,8 +678,8 @@ hb_bed_days <- bed_days_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hb_bed_days1 <- hb_bed_days %>% pull(formatted_data)
-hb_bed_days2 <- hb_bed_days %>% pull(data)
+hb_bed_days1 <- pull(hb_bed_days, formatted_data)
+hb_bed_days2 <- pull(hb_bed_days, data)
 first_fy_hb_ubd <- filter(
   bed_days_areas,
   financial_year == min(financial_year),
@@ -718,9 +716,9 @@ latest_ubd_max_age <- bed_days_age %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_ubd_max_age1 <- latest_ubd_max_age %>% pull(formatted_data)
-latest_ubd_max_age2 <- latest_ubd_max_age %>% pull(data)
-age_group_max_ubd <- latest_ubd_max_age %>% pull(age_group)
+latest_ubd_max_age1 <- pull(latest_ubd_max_age, formatted_data)
+latest_ubd_max_age2 <- pull(latest_ubd_max_age, data)
+age_group_max_ubd <- pull(latest_ubd_max_age, age_group)
 
 first_ubd_max_age <- bed_days_age %>%
   filter(
@@ -744,9 +742,9 @@ latest_ubd_min_age <- bed_days_age %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_ubd_min_age1 <- latest_ubd_min_age %>% pull(formatted_data)
-latest_ubd_min_age2 <- latest_ubd_min_age %>% pull(data)
-age_group_min_ubd <- latest_ubd_min_age %>% pull(age_group)
+latest_ubd_min_age1 <- pull(latest_ubd_min_age, formatted_data)
+latest_ubd_min_age2 <- pull(latest_ubd_min_age, data)
+age_group_min_ubd <- pull(latest_ubd_min_age, age_group)
 
 first_ubd_min_age <- bed_days_age %>%
   filter(
@@ -754,8 +752,8 @@ first_ubd_min_age <- bed_days_age %>%
   ) %>%
   filter(year == min(year))
 
-first_ubd_min_age1 <- first_ubd_min_age %>% pull(data)
-min_year_ubd_age1 <- first_ubd_min_age %>% pull(year)
+first_ubd_min_age1 <- pull(first_ubd_min_age, data)
+min_year_ubd_age1 <- pull(first_ubd_min_age, year)
 
 
 min_rate_change_ubd <- percent_change_calc(
@@ -825,9 +823,9 @@ latest_bd_mh_max_age <- bed_days_mh_age %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_bd_mh_max_age1 <- latest_bd_mh_max_age %>% pull(formatted_data)
-latest_bd_mh_max_age2 <- latest_bd_mh_max_age %>% pull(data)
-age_group_max_mh <- latest_bd_mh_max_age %>% pull(age_group)
+latest_bd_mh_max_age1 <- pull(latest_bd_mh_max_age, formatted_data)
+latest_bd_mh_max_age2 <- pull(latest_bd_mh_max_age, data)
+age_group_max_mh <- pull(latest_bd_mh_max_age, age_group)
 
 first_bd_mh_max_age <- bed_days_mh_age %>%
   filter(
@@ -854,9 +852,9 @@ latest_bd_mh_min_age <- bed_days_mh_age %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_bd_mh_min_age1 <- latest_bd_mh_min_age %>% pull(formatted_data)
-latest_bd_mh_min_age2 <- latest_bd_mh_min_age %>% pull(data)
-age_group_min_mh <- latest_bd_mh_min_age %>% pull(age_group)
+latest_bd_mh_min_age1 <- pull(latest_bd_mh_min_age, formatted_data)
+latest_bd_mh_min_age2 <- pull(latest_bd_mh_min_age, data)
+age_group_min_mh <- pull(latest_bd_mh_min_age, age_group)
 
 first_bd_mh_min_age <- bed_days_mh_age %>%
   filter(
@@ -864,8 +862,8 @@ first_bd_mh_min_age <- bed_days_mh_age %>%
   ) %>%
   filter(year == min(year))
 
-first_bd_mh_min_age1 <- first_bd_mh_min_age %>% pull(data)
-min_year_bd_mh_age1 <- first_bd_mh_min_age %>% pull(year)
+first_bd_mh_min_age1 <- pull(first_bd_mh_min_age, data)
+min_year_bd_mh_age1 <- pull(first_bd_mh_min_age, year)
 
 
 min_rate_change_beds_mh <- percent_change_calc(
@@ -888,8 +886,8 @@ latest_bed_days_mh_loc <- bed_days_mh_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_bed_days_mh_loc1 <- latest_bed_days_mh_loc %>% pull(formatted_data)
-latest_bed_days_mh_loc2 <- latest_bed_days_mh_loc %>% pull(data)
+latest_bed_days_mh_loc1 <- pull(latest_bed_days_mh_loc, formatted_data)
+latest_bed_days_mh_loc2 <- pull(latest_bed_days_mh_loc, data)
 latest_bed_days_mh_loc1 <- ifelse(
   is_empty(latest_bed_days_mh_loc1),
   "NA",
@@ -919,8 +917,8 @@ hscp_bed_days_mh <- bed_days_mh_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hscp_bed_days_mh1 <- hscp_bed_days_mh %>% pull(formatted_data)
-hscp_bed_days_mh2 <- hscp_bed_days_mh %>% pull(data)
+hscp_bed_days_mh1 <- pull(hscp_bed_days_mh, formatted_data)
+hscp_bed_days_mh2 <- pull(hscp_bed_days_mh, data)
 
 first_hscp_bed_days_mh <- bed_days_mh_areas %>%
   filter(
@@ -945,8 +943,8 @@ scot_bed_days_mh <- bed_days_mh_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-scot_bed_days_mh1 <- scot_bed_days_mh %>% pull(formatted_data)
-scot_bed_days_mh2 <- scot_bed_days_mh %>% pull(data)
+scot_bed_days_mh1 <- pull(scot_bed_days_mh, formatted_data)
+scot_bed_days_mh2 <- pull(scot_bed_days_mh, data)
 
 first_scot_bed_days_mh <- bed_days_mh_areas %>%
   filter(
@@ -972,8 +970,8 @@ hb_mh_beddays <- bed_days_mh_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hb_mh_beddays1 <- hb_mh_beddays %>% pull(formatted_data)
-hb_mh_beddays2 <- hb_mh_beddays %>% pull(data)
+hb_mh_beddays1 <- pull(hb_mh_beddays, formatted_data)
+hb_mh_beddays2 <- pull(hb_mh_beddays, data)
 
 first_fy_hb_mh <- filter(
   bed_days_mh_areas,
@@ -1066,10 +1064,10 @@ latest_ae_att_max_age <- ae_att_age %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_ae_att_loc1_age <- latest_ae_att_max_age %>% pull(formatted_data)
-latest_ae_att_loc2_age <- latest_ae_att_max_age %>% pull(data)
+latest_ae_att_loc1_age <- pull(latest_ae_att_max_age, formatted_data)
+latest_ae_att_loc2_age <- pull(latest_ae_att_max_age, data)
 
-age_group_max <- latest_ae_att_max_age %>% pull(age_group)
+age_group_max <- pull(latest_ae_att_max_age, age_group)
 
 first_ae_att_max_age <- ae_att_age %>%
   filter(
@@ -1078,7 +1076,7 @@ first_ae_att_max_age <- ae_att_age %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-first_ae_att_max_age_data <- first_ae_att_max_age %>% pull(data)
+first_ae_att_max_age_data <- pull(first_ae_att_max_age, data)
 
 percent_rate_change_ae_age <- percent_change_calc(
   latest_ae_att_loc2_age,
@@ -1098,9 +1096,9 @@ latest_ae_att_min_age <- ae_att_age %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_ae_att_loc1_age_min <- latest_ae_att_min_age %>% pull(formatted_data)
-latest_ae_att_loc2_age_min <- latest_ae_att_min_age %>% pull(data)
-age_group_min <- latest_ae_att_min_age %>% pull(age_group)
+latest_ae_att_loc1_age_min <- pull(latest_ae_att_min_age, formatted_data)
+latest_ae_att_loc2_age_min <- pull(latest_ae_att_min_age, data)
+age_group_min <- pull(latest_ae_att_min_age, age_group)
 
 first_ae_att_min_age <- ae_att_age %>%
   filter(
@@ -1109,7 +1107,7 @@ first_ae_att_min_age <- ae_att_age %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-first_ae_att_min_data <- first_ae_att_min_age %>% pull(data)
+first_ae_att_min_data <- pull(first_ae_att_min_age, data)
 
 percent_rate_change_ae_age2 <- percent_change_calc(
   latest_ae_att_loc2_age_min,
@@ -1140,8 +1138,8 @@ latest_ae_att_loc <- ae_att_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_ae_att_loc1 <- latest_ae_att_loc %>% pull(formatted_data)
-latest_ae_att_loc2 <- latest_ae_att_loc %>% pull(data)
+latest_ae_att_loc1 <- pull(latest_ae_att_loc, formatted_data)
+latest_ae_att_loc2 <- pull(latest_ae_att_loc, data)
 
 percent_rate_change_ae_areas <- percent_change_calc(
   latest_ae_att_loc2,
@@ -1159,8 +1157,8 @@ hscp_ae_att <- ae_att_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hscp_ae_att1 <- hscp_ae_att %>% pull(formatted_data)
-hscp_ae_att2 <- hscp_ae_att %>% pull(data)
+hscp_ae_att1 <- pull(hscp_ae_att, formatted_data)
+hscp_ae_att2 <- pull(hscp_ae_att, data)
 
 first_fy_hscp_ae <- filter(
   ae_att_areas,
@@ -1183,8 +1181,8 @@ scot_ae_att <- ae_att_areas %>%
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
-scot_ae_att1 <- scot_ae_att %>% pull(formatted_data)
-scot_ae_att2 <- scot_ae_att %>% pull(data)
+scot_ae_att1 <- pull(scot_ae_att, formatted_data)
+scot_ae_att2 <- pull(scot_ae_att, data)
 
 first_fy_scot_ae <- filter(
   ae_att_areas,
@@ -1209,8 +1207,8 @@ hb_ae_att <- ae_att_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hb_ae1 <- hb_ae_att %>% pull(formatted_data)
-hb_ae2 <- hb_ae_att %>% pull(data)
+hb_ae1 <- pull(hb_ae_att, formatted_data)
+hb_ae2 <- pull(hb_ae_att, data)
 first_fy_hb_ae <- filter(
   ae_att_areas,
   financial_year == min(financial_year),
@@ -1281,8 +1279,8 @@ latest_dd_loc <- delayed_disch_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_dd_loc1 <- latest_dd_loc %>% pull(formatted_data)
-latest_dd_loc2 <- latest_dd_loc %>% pull(data)
+latest_dd_loc1 <- pull(latest_dd_loc, formatted_data)
+latest_dd_loc2 <- pull(latest_dd_loc, data)
 
 first_dd_loc <- delayed_disch_areas %>%
   filter(
@@ -1302,8 +1300,8 @@ hscp_dd <- delayed_disch_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hscp_dd1 <- hscp_dd %>% pull(formatted_data)
-hscp_dd2 <- hscp_dd %>% pull(data)
+hscp_dd1 <- pull(hscp_dd, formatted_data)
+hscp_dd2 <- pull(hscp_dd, data)
 
 first_hscp_dd <- delayed_disch_areas %>%
   filter(
@@ -1323,8 +1321,8 @@ scot_dd <- delayed_disch_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-scot_dd1 <- scot_dd %>% pull(formatted_data)
-scot_dd2 <- scot_dd %>% pull(data)
+scot_dd1 <- pull(scot_dd, formatted_data)
+scot_dd2 <- pull(scot_dd, data)
 
 first_scot_dd <- delayed_disch_areas %>%
   filter(
@@ -1344,8 +1342,8 @@ hb_dd <- delayed_disch_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hb_dd1 <- hb_dd %>% pull(formatted_data)
-hb_dd2 <- hb_dd %>% pull(data)
+hb_dd1 <- pull(hb_dd, formatted_data)
+hb_dd2 <- pull(hb_dd, data)
 first_fy_hb_dd <- filter(
   delayed_disch_areas,
   financial_year == min(financial_year),
@@ -1410,8 +1408,8 @@ latest_falls_loc <- falls_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-latest_falls_loc1 <- latest_falls_loc %>% pull(formatted_data)
-latest_falls_loc2 <- latest_falls_loc %>% pull(data)
+latest_falls_loc1 <- pull(latest_falls_loc, formatted_data)
+latest_falls_loc2 <- pull(latest_falls_loc, data)
 
 first_falls_loc <- falls_areas %>%
   filter(
@@ -1436,8 +1434,8 @@ hscp_falls <- falls_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hscp_falls1 <- hscp_falls %>% pull(formatted_data)
-hscp_falls2 <- hscp_falls %>% pull(data)
+hscp_falls1 <- pull(hscp_falls, formatted_data)
+hscp_falls2 <- pull(hscp_falls, data)
 
 first_falls_hscp <- falls_areas %>%
   filter(
@@ -1459,8 +1457,8 @@ scot_falls <- falls_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-scot_falls1 <- scot_falls %>% pull(formatted_data)
-scot_falls2 <- scot_falls %>% pull(data)
+scot_falls1 <- pull(scot_falls, formatted_data)
+scot_falls2 <- pull(scot_falls, data)
 
 first_falls_scot <- falls_areas %>%
   filter(
@@ -1483,8 +1481,8 @@ hb_falls <- falls_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hb_falls1 <- hb_falls %>% pull(formatted_data)
-hb_falls2 <- hb_falls %>% pull(data)
+hb_falls1 <- pull(hb_falls, formatted_data)
+hb_falls2 <- pull(hb_falls, data)
 
 first_fy_hb_falls <- filter(
   falls_areas,
@@ -1579,8 +1577,8 @@ latest_re_max_age <- readmissions_age %>%
     data == max(data)
   )
 
-latest_re_max_age_data <- latest_re_max_age %>% pull(data)
-latest_re_max_age_group <- latest_re_max_age %>% pull(age_group)
+latest_re_max_age_data <- pull(latest_re_max_age, data)
+latest_re_max_age_group <- pull(latest_re_max_age, age_group)
 
 first_re_max_age <- readmissions_age %>%
   filter(
@@ -1605,8 +1603,8 @@ latest_re_min_age <- readmissions_age %>%
   ) %>%
   filter(data == min(data))
 
-latest_re_min_age_data <- latest_re_min_age %>% pull(data)
-latest_re_min_age_group <- latest_re_min_age %>% pull(age_group)
+latest_re_min_age_data <- pull(latest_re_min_age, data)
+latest_re_min_age_group <- pull(latest_re_min_age, age_group)
 
 first_re_min_age <- readmissions_age %>%
   filter(
@@ -1634,7 +1632,7 @@ first_read_loc <- readmissions_areas %>%
     year == min(year)
   )
 
-first_read_loc1 <- first_read_loc %>% pull(data)
+first_read_loc1 <- pull(first_read_loc, data)
 
 latest_read_loc <- readmissions_areas %>%
   filter(
@@ -1642,7 +1640,7 @@ latest_read_loc <- readmissions_areas %>%
     year == max(year)
   )
 
-latest_read_loc1 <- latest_read_loc %>% pull(data)
+latest_read_loc1 <- pull(latest_read_loc, data)
 
 percent_rate_change_re_area <- percent_change_calc(
   latest_read_loc1,
@@ -1699,8 +1697,8 @@ hb_read <- readmissions_areas %>%
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
-hb_read1 <- hb_read %>% pull(formatted_data)
-hb_read2 <- hb_read %>% pull(data)
+hb_read1 <- pull(hb_read, formatted_data)
+hb_read2 <- pull(hb_read, data)
 
 first_fy_hb_read <- filter(
   readmissions_areas,
@@ -1951,9 +1949,8 @@ latest_period_psych_hosp <- unique(
 )
 
 ## Time trend
-psych_hosp_time_trend <- psych_hosp %>%
-  scotpho_time_trend(
-    data = .,
+psych_hosp_time_trend <- scotpho_time_trend(
+    data = psych_hosp,
     chart_title = "Psychiatric Patient Hospitalisations Time Trend",
     xaxis_title = "Financial Year Groups (3-year aggregates)",
     yaxis_title = "Psychiatric patient hospitalisations\n(Standardised rates per 100,000)",
