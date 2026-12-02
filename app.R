@@ -140,7 +140,11 @@ server <- function(input, output, session) {
         basename(tempfile("job-"))
       ),
       requester = requester,
-      selection = if (all_scotland) "All Scotland" else paste(areas, collapse = "; "),
+      selection = if (all_scotland) {
+        "All Scotland"
+      } else {
+        paste(areas, collapse = "; ")
+      },
       localities = paste(localities, collapse = "\n"),
       create_sdc = as.character(sdc),
       create_data_workbook = as.character(data),
@@ -159,9 +163,17 @@ server <- function(input, output, session) {
     if (all_scotland || overwrite) {
       pending(list(request = request, overwrite = overwrite))
       showModal(modalDialog(
-        title = if (all_scotland) "Build all Scotland profiles?" else "Overwrite existing outputs?",
+        title = if (all_scotland) {
+          "Build all Scotland profiles?"
+        } else {
+          "Overwrite existing outputs?"
+        },
         if (all_scotland) {
-          p("This will generate", length(localities), "locality profiles and any selected workbooks. It may take a long time.")
+          p(
+            "This will generate",
+            length(localities),
+            "locality profiles and any selected workbooks. It may take a long time."
+          )
         },
         if (overwrite) {
           tagList(
@@ -170,7 +182,9 @@ server <- function(input, output, session) {
               paste(existing$file, existing$modified, sep = " — "),
               tags$li
             )),
-            p("Approval allows replacement of the requested outputs when this job runs.")
+            p(
+              "Approval allows replacement of the requested outputs when this job runs."
+            )
           )
         },
         footer = tagList(
@@ -249,7 +263,6 @@ server <- function(input, output, session) {
       sep = "\n"
     )
   })
-
 }
 
 shinyApp(ui, server)
