@@ -2221,7 +2221,6 @@ rm(
   scot_falls2,
   word_change_calc
 )
-gc()
 
 ## Stat disclosure control
 

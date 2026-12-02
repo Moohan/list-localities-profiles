@@ -528,4 +528,3 @@ rm(
   simd2020,
   zones_coord
 )
-gc()
