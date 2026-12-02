@@ -28,20 +28,13 @@ init_queue <- function(queue_dir) {
     fs::file_chmod(queue_dir, "2770")
   }
 
-  for (name in c("queue.lock", "worker.lock")) {
-    path <- fs::path(queue_dir, name)
-    if (!file.exists(path)) {
-      temporary <- tempfile(tmpdir = queue_dir)
-      file.create(temporary)
-      fs::file_chown(temporary, group_id = "LIST_analytics")
-      fs::file_chmod(temporary, "660")
-      # A hard link creates the lock file without replacing a concurrent one.
-      linked <- suppressWarnings(file.link(temporary, path))
-      unlink(temporary)
-      if (!linked && !file.exists(path)) {
-        stop("Cannot create queue lock: ", path)
-      }
-    }
+  # Initialise once from a single analyst session. Never replace existing locks.
+  locks <- fs::path(queue_dir, c("queue.lock", "worker.lock"))
+  missing <- locks[!file.exists(locks)]
+  if (length(missing)) {
+    fs::file_create(missing, mode = "660")
+    fs::file_chown(missing, group_id = "LIST_analytics")
+    fs::file_chmod(missing, "660")
   }
 }
 
@@ -137,18 +130,6 @@ submit_job <- function(queue_dir, request, overwrite) {
     request$overwrite <- as.character(overwrite)
     request$queued <- queue_time()
     dplyr::bind_rows(jobs, request)
-  })
-}
-
-cancel_job <- function(queue_dir, id) {
-  update_queue(queue_dir, function(jobs) {
-    row <- jobs$id == id & jobs$status == "queued"
-    if (!any(row)) {
-      stop("Only queued jobs can be cancelled.")
-    }
-    jobs$status[row] <- "cancelled"
-    jobs$ended[row] <- queue_time()
-    jobs
   })
 }
 
