@@ -28,7 +28,7 @@ Run the scripts from the root of the repository.
 
 - **`build_profiles.R`**: Select HSCPs and set `create_sdc` and `create_data_workbook`. Word files go to the shared `Profiles Output` folder, with optional Excel workbooks in its `SDC` and `background data` subdirectories. These require `openxlsx2` and `openxlsx`, respectively.
 - **`create_testing_chapter.R`**: Render selected chapters for a locality during development. Select the chapter filenames from `bookdown_rmd_files/`.
-- **`helper_scripts/global_script.R`**: Loads packages and defines shared functions, including `build_profiles()` and optional workbook generation.
+- **`helper_scripts/global_script.R`**: Loads packages and defines shared functions, including `build_profiles()` and optional workbook generation. ScotPHO charts use `ggtext` and `htmltools` for supported axis-label highlighting; install `ggtext` if it is not already available.
 - **`helper_scripts/tables_for_appendix.R`**: Creates the appendix tables. The directory also contains maintenance scripts.
 - **`chapter_data_scripts/`**: Chapter-specific analytical scripts, organised into `demographics/`, `households/`, `lifestyle_and_risk_factors/`, `population_health/`, `services/` and `unscheduled_care/`. Numbered scripts retain their execution order.
 - **`bookdown_rmd_files/`**: RMarkdown chapters and bookdown configuration. The chapter order is defined in `_bookdown.yaml`; the Word output settings are in `_output.yaml`.

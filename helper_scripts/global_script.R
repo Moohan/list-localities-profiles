@@ -561,6 +561,24 @@ scotpho_time_trend_HSCP <- function(
 # data: data to use for chart
 # chart_title, xaxis_title : titles for chart and x axis
 
+# Format discrete axis labels with supported markdown styling.
+highlight_axis_labels <- function(labels, highlighted, bold = FALSE) {
+  escaped <- htmltools::htmlEscape(labels) |>
+    str_replace_all(fixed("\n"), "<br>")
+  if (bold) {
+    escaped <- if_else(
+      labels %in% highlighted,
+      paste0("<b>", escaped, "</b>"),
+      escaped
+    )
+  }
+  if_else(
+    labels %in% highlighted,
+    paste0('<span style="color:red">', escaped, "</span>"),
+    escaped
+  )
+}
+
 scotpho_bar_chart <- function(data, chart_title, xaxis_title, locality) {
   localities_lookup <- read_in_localities()
   hscp <- get_hscp_from_locality(locality, localities_lookup)
@@ -592,12 +610,14 @@ scotpho_bar_chart <- function(data, chart_title, xaxis_title, locality) {
     geom_bar(colour = "white") +
     scale_fill_manual(values = palette) +
     theme_profiles() +
-    theme(
-      axis.text.y = element_text(
-        colour = if_else(data_for_plot$text_highlight, "red", "black"),
-        face = if_else(data_for_plot$text_highlight, "bold", "plain")
+    scale_y_discrete(labels = \(labels) {
+      highlight_axis_labels(
+        labels,
+        data_for_plot$area_name[data_for_plot$text_highlight],
+        bold = TRUE
       )
-    ) +
+    }) +
+    theme(axis.text.y = ggtext::element_markdown(colour = "black")) +
     labs(
       title = chart_title,
       x = xaxis_title,
@@ -645,11 +665,13 @@ scotpho_bar_chart_HSCP <- function(data, chart_title, xaxis_title, locality) {
     geom_bar(colour = "white") +
     scale_fill_manual(values = palette) +
     theme_profiles() +
-    theme(
-      axis.text.y = element_text(
-        colour = if_else(data_for_plot$text_highlight, "red", "black")
+    scale_y_discrete(labels = \(labels) {
+      highlight_axis_labels(
+        labels,
+        data_for_plot$area_name[data_for_plot$text_highlight]
       )
-    ) +
+    }) +
+    theme(axis.text.y = ggtext::element_markdown(colour = "black")) +
     labs(
       title = chart_title,
       x = xaxis_title,
