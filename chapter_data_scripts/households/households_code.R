@@ -482,7 +482,6 @@ rm(
   ext_year,
   house_raw_dat,
   house_raw_dat2,
-  i,
   n_occupied,
   n_vacant,
   pal_ctb,
