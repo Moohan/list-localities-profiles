@@ -32,10 +32,10 @@ source("helper_scripts/global_script.R")
 locality_lookup <- read_in_localities() |>
   # Fix for one locality which seems to be renamed (probably due to the '/')
   mutate(
-    hscp_locality = case_match(
+    hscp_locality = recode_values(
       hscp_locality,
       "Dumbarton/Alexandria" ~ "Dumbarton-Alexandria",
-      .default = hscp_locality
+      default = hscp_locality
     )
   ) |>
   distinct(hscp_locality, hscp2019name)
