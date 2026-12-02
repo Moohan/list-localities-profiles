@@ -825,15 +825,6 @@ add_cover_page <- function(
     officer::block_pour_docx() |>
     officer::to_wml(add_ns = TRUE)
 
-  # Ensure XML references match sanitized path
-  if (stringr::str_detect(xml_elt, esc_char_document_path)) {
-    xml_elt <- stringr::str_replace_all(
-      xml_elt,
-      stringr::fixed(esc_char_document_path),
-      esc_char_document_path
-    )
-  }
-
   # Merge cover page and report
   cover_page |>
     officer::cursor_end() |>
