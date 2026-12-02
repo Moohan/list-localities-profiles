@@ -252,7 +252,7 @@ ctb_table <- ctb %>%
     C = council_tax_band_c,
     D = council_tax_band_d,
     E = council_tax_band_e,
-    `F` = council_tax_band_f,
+    F = council_tax_band_f,
     G = council_tax_band_g,
     H = council_tax_band_h
   )
@@ -308,10 +308,10 @@ rm(lookup2)
 other_locs_dz <- read_in_localities(dz_level = TRUE) %>%
   arrange() %>%
   select(datazone2011, hscp_locality) %>%
-  inner_join(other_locs, by = c("hscp_locality" = "hscp_locality"))
+  inner_join(other_locs, by = c(hscp_locality = "hscp_locality"))
 
 house_dat_otherlocs <- house_raw_dat %>%
-  inner_join(other_locs_dz, by = c("data_zone_code" = "datazone2011")) %>%
+  inner_join(other_locs_dz, by = c(data_zone_code = "datazone2011")) %>%
   filter(year == max(year)) %>%
   group_by(hscp_locality) %>%
   summarise(
@@ -338,7 +338,7 @@ other_locs_perc_discount <- house_dat_otherlocs %>%
 
 
 house_dat2_otherlocs <- house_raw_dat2 %>%
-  inner_join(other_locs_dz, by = c("data_zone_code" = "datazone2011")) %>%
+  inner_join(other_locs_dz, by = c(data_zone_code = "datazone2011")) %>%
   group_by(hscp_locality) %>%
   summarise(
     total_number_of_dwellings = sum(total_number_of_dwellings),
@@ -382,7 +382,7 @@ hscp_dz <- read_in_localities(dz_level = TRUE) %>%
 
 
 house_dat_hscp <- house_raw_dat %>%
-  inner_join(hscp_dz, by = c("data_zone_code" = "datazone2011")) %>%
+  inner_join(hscp_dz, by = c(data_zone_code = "datazone2011")) %>%
   filter(year == max(year)) %>%
   group_by(year) %>%
   summarise(
@@ -397,7 +397,7 @@ hscp_perc_discount <- house_dat_hscp$perc_discount
 
 
 house_dat2_hscp <- house_raw_dat2 %>%
-  inner_join(hscp_dz, by = c("data_zone_code" = "datazone2011")) %>%
+  inner_join(hscp_dz, by = c(data_zone_code = "datazone2011")) %>%
   group_by(hscp2019name) %>%
   summarise(
     total_dwellings = sum(total_number_of_dwellings),

@@ -162,20 +162,20 @@ check_missing_data_scotpho(adp_presc)
 # Long-term conditions
 ltc <- read_parquet(path(pop_health_data_dir, "LTC_from_SLF.parquet")) |>
   rename(
-    "Arthritis" = "arth",
-    "Asthma" = "asthma",
+    Arthritis = "arth",
+    Asthma = "asthma",
     "Atrial fibrillation" = "atrialfib",
-    "Cancer" = "cancer",
+    Cancer = "cancer",
     "Cardiovascular disease" = "cvd",
     "Liver disease" = "liver",
     "COPD*" = "copd",
-    "Dementia" = "dementia",
-    "Diabetes" = "diabetes",
-    "Epilepsy" = "epilepsy",
+    Dementia = "dementia",
+    Diabetes = "diabetes",
+    Epilepsy = "epilepsy",
     "Coronary heart disease" = "chd",
     "Heart failure" = "hefailure",
     "Multiple sclerosis" = "ms",
-    "Parkinsons" = "parkinsons",
+    Parkinsons = "parkinsons",
     "Renal failure" = "refailure"
   ) |>
   mutate(
@@ -275,7 +275,7 @@ life_exp_table <- life_exp |>
     )
   ) |>
   arrange(area_type) |>
-  select("Sex" = sex, area_name, measure) |>
+  select(Sex = sex, area_name, measure) |>
   pivot_wider(names_from = area_name, values_from = measure)
 
 
@@ -490,7 +490,7 @@ disease_hosp_table <- disease_hosp |>
   select(indicator, period_short, area_name, measure) |>
   pivot_wider(names_from = area_name, values_from = measure) |>
   rename(
-    "Disease" = indicator,
+    Disease = indicator,
     "Latest time period" = period_short
   )
 
@@ -1105,7 +1105,7 @@ hscp.ltc.table <- str_wrap(glue("{HSCP} HSCP"), width = 25)
 top5_ltc_table <- bind_cols(
   select(top5ltc_loc, {{ loc.ltc.table }} := Prevalence),
   select(top5ltc_hscp, {{ hscp.ltc.table }} := Prevalence),
-  select(top5ltc_scot, "Scotland" = Prevalence)
+  select(top5ltc_scot, Scotland = Prevalence)
 ) |>
   flextable(cwidth = 2) |>
   lp_flextable_theme() |>
@@ -1152,7 +1152,7 @@ other_locs_summary_table <- function(data, latest_year) {
       year == latest_year,
       area_type == "Locality"
     ) |>
-    rename("hscp_locality" = "area_name") |>
+    rename(hscp_locality = "area_name") |>
     right_join(other_locs, by = join_by(hscp_locality)) |>
     arrange(hscp_locality) |>
     select(hscp_locality, measure) |>

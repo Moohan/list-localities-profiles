@@ -84,9 +84,9 @@ get_article <- function(number) {
   }
 
   if (startsWith(number_chr, "8") || startsWith(number_chr, "18")) {
-    return("an")
+    "an"
   } else {
-    return("a")
+    "a"
   }
 }
 
@@ -227,12 +227,12 @@ read_in_localities_raw <- function(dz_level = FALSE) {
     )
   }
 
-  return(localities_lookup)
+  localities_lookup
 }
 read_in_localities <- memoise(read_in_localities_raw)
 
 count_localities <- function(locality_lookup, hscp_name) {
-  return(sum(locality_lookup[["hscp2019name"]] == hscp_name))
+  sum(locality_lookup[["hscp2019name"]] == hscp_name)
 }
 
 get_hscp_from_locality <- function(
@@ -276,7 +276,7 @@ read_in_postcodes_raw <- function() {
     relationship = "many-to-one"
   )
 
-  return(spd_with_localities)
+  spd_with_localities
 }
 read_in_postcodes <- memoise(read_in_postcodes_raw)
 
@@ -669,7 +669,7 @@ check_missing_data_scotpho <- function(data) {
   data |>
     filter(area_type == "Locality") |>
     filter(year == max(year)) |>
-    right_join(read_in_localities(), by = c("area_name" = "hscp_locality")) |>
+    right_join(read_in_localities(), by = c(area_name = "hscp_locality")) |>
     filter(is.na(indicator)) |>
     select(area_name, hscp2019name)
 }

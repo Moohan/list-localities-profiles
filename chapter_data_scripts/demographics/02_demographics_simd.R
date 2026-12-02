@@ -148,7 +148,7 @@ zones_coord <-
   zones %>%
   st_coordinates() %>%
   as_tibble() %>%
-  select("long" = X, "lat" = Y) %>%
+  select(long = X, lat = Y) %>%
   summarise(
     min_long = min(long),
     max_long = max(long),
