@@ -1651,7 +1651,8 @@ report_build_outcome <- function(outcome) {
       error,
       .keep = "none"
     )
-  )
+  ) |>
+    select(type, name, status, error)
 
   cli::cli_h1("Build outcome")
   print(with(
