@@ -18,7 +18,7 @@ library(lubridate)
 library(odbc)
 
 ## Functions
-source("profile_builder/global_script.R")
+source("helper_scripts/global_script.R")
 
 # Read/write permissions
 # Sys.umask("006")

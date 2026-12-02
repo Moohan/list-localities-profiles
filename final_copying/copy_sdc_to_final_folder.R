@@ -7,7 +7,7 @@
 year <- "2026-April"
 
 # Source in functions code
-source("profile_builder/global_script.R")
+source("helper_scripts/global_script.R")
 
 # Set top level file path
 lp_path <- path(

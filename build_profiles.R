@@ -1,4 +1,4 @@
-source("profile_builder/global_script.R")
+source("helper_scripts/global_script.R")
 
 output_dir <- fs::path(lp_path, "Profiles Output")
 lookup <- read_in_localities()

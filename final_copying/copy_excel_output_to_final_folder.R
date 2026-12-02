@@ -22,7 +22,7 @@ output_dir <- path(
 final_dir <- path(lp_path, "Final Profiles", str_glue("{year} Final Profiles"))
 
 # Source in functions code
-source("profile_builder/global_script.R")
+source("helper_scripts/global_script.R")
 
 # Get the list of HSCPs
 hscp_list <- read_in_localities() |>
