@@ -38,9 +38,9 @@ HSCP <- as.character(filter(lookup, hscp_locality == LOCALITY)$hscp2019name)
 HB <- as.character(filter(lookup, hscp_locality == LOCALITY)$hb2019name)
 
 # Determine other localities based on LOCALITY object
-other_locs <- lookup %>%
-  select(hscp_locality, hscp2019name) %>%
-  filter(hscp2019name == HSCP, hscp_locality != LOCALITY) %>%
+other_locs <- lookup |>
+  select(hscp_locality, hscp2019name) |>
+  filter(hscp2019name == HSCP, hscp_locality != LOCALITY) |>
   arrange(hscp_locality)
 
 # Find number of locs per partnership
@@ -55,8 +55,8 @@ drug_hosp <- readRDS(paste0(
   "Lifestyle & Risk Factors/Data ",
   ext_year,
   "/scotpho_data_extract_drug_hosp.RDS"
-)) %>%
-  clean_scotpho_dat() %>%
+)) |>
+  clean_scotpho_dat() |>
   mutate(period_short = gsub("to", "-", substr(period, 1, 18), fixed = TRUE))
 
 check_missing_data_scotpho(drug_hosp)
@@ -68,8 +68,8 @@ alcohol_hosp <- readRDS(paste0(
   "Lifestyle & Risk Factors/Data ",
   ext_year,
   "/scotpho_data_extract_alcohol_hosp.RDS"
-)) %>%
-  clean_scotpho_dat() %>%
+)) |>
+  clean_scotpho_dat() |>
   mutate(period_short = substr(period, 1, 7))
 
 check_missing_data_scotpho(alcohol_hosp)
@@ -81,8 +81,8 @@ alcohol_deaths <- readRDS(paste0(
   "Lifestyle & Risk Factors/Data ",
   ext_year,
   "/scotpho_data_extract_alcohol_deaths.RDS"
-)) %>%
-  clean_scotpho_dat() %>%
+)) |>
+  clean_scotpho_dat() |>
   mutate(period_short = gsub("to", "-", substr(period, 1, 12), fixed = TRUE))
 
 check_missing_data_scotpho(alcohol_deaths)
@@ -93,8 +93,8 @@ bowel_screening <- readRDS(paste0(
   "Lifestyle & Risk Factors/Data ",
   ext_year,
   "/scotpho_data_extract_bowel_screening.RDS"
-)) %>%
-  clean_scotpho_dat() %>%
+)) |>
+  clean_scotpho_dat() |>
   mutate(period_short = gsub("to", "-", substr(period, 1, 11), fixed = TRUE))
 
 check_missing_data_scotpho(bowel_screening)
@@ -107,23 +107,23 @@ check_missing_data_scotpho(bowel_screening)
 
 ## Create variables for latest year
 
-max_year_drug_hosp <- drug_hosp %>%
-  pull(year) %>%
+max_year_drug_hosp <- drug_hosp |>
+  pull(year) |>
   max()
 
-min_year_drug_hosp <- drug_hosp %>%
-  pull(year) %>%
-  min() %>%
-  max(., max_year_drug_hosp - trend_years)
+min_year_drug_hosp <- drug_hosp |>
+  pull(year) |>
+  min() |>
+  max(max_year_drug_hosp - trend_years)
 
-latest_period_drug_hosp <- drug_hosp %>%
-  filter(year == max_year_drug_hosp) %>%
-  pull(period_short) %>%
+latest_period_drug_hosp <- drug_hosp |>
+  filter(year == max_year_drug_hosp) |>
+  pull(period_short) |>
   unique()
 
-earliest_period_drug_hosp <- drug_hosp %>%
-  filter(year == min_year_drug_hosp) %>%
-  pull(period_short) %>%
+earliest_period_drug_hosp <- drug_hosp |>
+  filter(year == min_year_drug_hosp) |>
+  pull(period_short) |>
   unique()
 
 
@@ -142,7 +142,7 @@ drug_hosp_time_trend <- scotpho_time_trend(
 drug_hosp_time_trend
 
 ## Bar chart
-drug_hosp_bar <- drug_hosp %>%
+drug_hosp_bar <- drug_hosp |>
   scotpho_bar_chart(
     chart_title = paste0(
       "Drug-related Hospital Admissions by Area, ",
@@ -197,23 +197,23 @@ drug_hosp_diff_scot <- if_else(
 ##### 2b Alcohol-related hospital admissions #####
 
 ## Create variables for latest year
-max_year_alcohol_hosp <- alcohol_hosp %>%
-  pull(year) %>%
+max_year_alcohol_hosp <- alcohol_hosp |>
+  pull(year) |>
   max()
 
-min_year_alcohol_hosp <- alcohol_hosp %>%
-  pull(year) %>%
-  min() %>%
-  max(., max_year_alcohol_hosp - trend_years)
+min_year_alcohol_hosp <- alcohol_hosp |>
+  pull(year) |>
+  min() |>
+  max(max_year_alcohol_hosp - trend_years)
 
-latest_period_alcohol_hosp <- alcohol_hosp %>%
-  filter(year == max_year_alcohol_hosp) %>%
-  pull(period_short) %>%
+latest_period_alcohol_hosp <- alcohol_hosp |>
+  filter(year == max_year_alcohol_hosp) |>
+  pull(period_short) |>
   unique()
 
-earliest_period_alcohol_hosp <- alcohol_hosp %>%
-  filter(year == min_year_alcohol_hosp) %>%
-  pull(period_short) %>%
+earliest_period_alcohol_hosp <- alcohol_hosp |>
+  filter(year == min_year_alcohol_hosp) |>
+  pull(period_short) |>
   unique()
 
 ## Time trend
@@ -230,12 +230,11 @@ alcohol_hosp_time_trend <- scotpho_time_trend(
 alcohol_hosp_time_trend
 
 ## Bar chart
-alcohol_hosp_bar <- alcohol_hosp %>%
-  scotpho_bar_chart(
-    data = .,
+alcohol_hosp_bar <- scotpho_bar_chart(
+    data = alcohol_hosp,
     chart_title = paste0(
       "Alcohol-related Hospital Admissions by Area, ",
-      max(.$period_short)
+      max(alcohol_hosp$period_short)
     ),
     xaxis_title = "Alcohol-related admissions (Standardised rates per 100,000)",
     locality = LOCALITY
@@ -282,23 +281,23 @@ alcohol_hosp_diff_scot <- if_else(
 ##### 2c Alcohol specific deaths #####
 
 ## Create variables for latest year
-max_year_alcohol_deaths <- alcohol_deaths %>%
-  pull(year) %>%
+max_year_alcohol_deaths <- alcohol_deaths |>
+  pull(year) |>
   max()
 
-min_year_alcohol_deaths <- alcohol_deaths %>%
-  pull(year) %>%
-  min() %>%
-  max(., max_year_alcohol_deaths - trend_years)
+min_year_alcohol_deaths <- alcohol_deaths |>
+  pull(year) |>
+  min() |>
+  max(max_year_alcohol_deaths - trend_years)
 
-latest_period_alcohol_deaths <- alcohol_deaths %>%
-  filter(year == max_year_alcohol_deaths) %>%
-  pull(period_short) %>%
+latest_period_alcohol_deaths <- alcohol_deaths |>
+  filter(year == max_year_alcohol_deaths) |>
+  pull(period_short) |>
   unique()
 
-earliest_period_alcohol_deaths <- alcohol_deaths %>%
-  filter(year == min_year_alcohol_deaths) %>%
-  pull(period_short) %>%
+earliest_period_alcohol_deaths <- alcohol_deaths |>
+  filter(year == min_year_alcohol_deaths) |>
+  pull(period_short) |>
   unique()
 
 
@@ -315,12 +314,11 @@ alcohol_deaths_time_trend <- scotpho_time_trend(
 alcohol_deaths_time_trend
 
 ## Bar chart
-alcohol_deaths_bar <- alcohol_deaths %>%
-  scotpho_bar_chart(
-    data = .,
+alcohol_deaths_bar <- scotpho_bar_chart(
+    data = alcohol_deaths,
     chart_title = paste0(
       "Alcohol-specific Deaths by Area, ",
-      max(.$period_short)
+      max(alcohol_deaths$period_short)
     ),
     xaxis_title = "Alcohol-specific deaths (Standardised rates per 100,000)",
     locality = LOCALITY
@@ -369,23 +367,23 @@ alcohol_deaths_diff_scot <- if_else(
 ##### 2d Bowel Screening Uptake #####
 
 ## Create variables for latest year
-max_year_bowel_screening <- bowel_screening %>%
-  pull(year) %>%
+max_year_bowel_screening <- bowel_screening |>
+  pull(year) |>
   max()
 
-min_year_bowel_screening <- bowel_screening %>%
-  pull(year) %>%
-  min() %>%
-  max(., max_year_bowel_screening - trend_years)
+min_year_bowel_screening <- bowel_screening |>
+  pull(year) |>
+  min() |>
+  max(max_year_bowel_screening - trend_years)
 
-latest_period_bowel_screening <- bowel_screening %>%
-  filter(year == max_year_bowel_screening) %>%
-  pull(period_short) %>%
+latest_period_bowel_screening <- bowel_screening |>
+  filter(year == max_year_bowel_screening) |>
+  pull(period_short) |>
   unique()
 
-earliest_period_bowel_screening <- bowel_screening %>%
-  filter(year == min_year_bowel_screening) %>%
-  pull(period_short) %>%
+earliest_period_bowel_screening <- bowel_screening |>
+  filter(year == min_year_bowel_screening) |>
+  pull(period_short) |>
   unique()
 
 ## Time trend
@@ -401,12 +399,11 @@ bowel_screening_time_trend <- scotpho_time_trend(
 bowel_screening_time_trend
 
 ## Bar chart
-bowel_screening_bar <- bowel_screening %>%
-  scotpho_bar_chart(
-    data = .,
+bowel_screening_bar <- scotpho_bar_chart(
+    data = bowel_screening,
     chart_title = paste0(
       "Bowel Screening Uptake by Area, ",
-      max(.$period_short)
+      max(bowel_screening$period_short)
     ),
     xaxis_title = "Bowel screening uptake (%)",
     locality = LOCALITY
@@ -460,14 +457,14 @@ bowel_screening_diff_scot <- if_else(
 # Function to get latest data from scotpho for other localities
 
 other_locs_summary_table <- function(data, latest_year) {
-  data %>%
-    filter(year == latest_year) %>%
-    filter(area_type == "Locality") %>%
-    rename("hscp_locality" = "area_name") %>%
-    right_join(other_locs, by = join_by(hscp_locality)) %>%
-    arrange(hscp_locality) %>%
-    select(hscp_locality, measure) %>%
-    mutate(measure = round_half_up(measure, 1)) %>%
+  data |>
+    filter(year == latest_year) |>
+    filter(area_type == "Locality") |>
+    rename("hscp_locality" = "area_name") |>
+    right_join(other_locs, by = join_by(hscp_locality)) |>
+    arrange(hscp_locality) |>
+    select(hscp_locality, measure) |>
+    mutate(measure = round_half_up(measure, 1)) |>
     pivot_wider(names_from = hscp_locality, values_from = measure)
 }
 
