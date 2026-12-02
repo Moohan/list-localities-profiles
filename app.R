@@ -25,7 +25,26 @@ ui <- page_fluid(
       c("HSCP", "Locality"),
       inline = TRUE
     ),
-    selectizeInput("areas", "HSCPs", choices = NULL, multiple = TRUE),
+    conditionalPanel(
+      "input.mode === 'HSCP'",
+      selectizeInput(
+        "hscps",
+        "HSCPs",
+        choices = unique(lookup$hscp2019name),
+        selected = character(),
+        multiple = TRUE
+      )
+    ),
+    conditionalPanel(
+      "input.mode === 'Locality'",
+      selectizeInput(
+        "localities",
+        "Localities",
+        choices = split(lookup$hscp_locality, lookup$hscp2019name),
+        selected = character(),
+        multiple = TRUE
+      )
+    ),
     p("Word profiles are always generated."),
     conditionalPanel(
       "input.mode === 'HSCP'",
@@ -52,22 +71,6 @@ server <- function(input, output, session) {
   if (is.null(requester) || is.na(requester) || !nzchar(requester)) {
     requester <- Sys.getenv("USER", unset = "Unknown")
   }
-
-  observeEvent(input$mode, {
-    choices <- if (input$mode == "HSCP") {
-      unique(lookup$hscp2019name)
-    } else {
-      split(lookup$hscp_locality, lookup$hscp2019name)
-    }
-    updateSelectizeInput(
-      session,
-      "areas",
-      label = if (input$mode == "HSCP") "HSCPs" else "Localities",
-      choices = choices,
-      selected = character(),
-      server = TRUE
-    )
-  })
 
   jobs <- reactivePoll(
     2000,
@@ -108,14 +111,15 @@ server <- function(input, output, session) {
   }
 
   observeEvent(input$submit, {
-    req(input$areas)
     by_hscp <- input$mode == "HSCP"
+    areas <- if (by_hscp) input$hscps else input$localities
+    req(areas)
     valid <- if (by_hscp) lookup$hscp2019name else lookup$hscp_locality
-    req(all(input$areas %in% valid))
+    req(all(areas %in% valid))
     localities <- if (by_hscp) {
-      lookup$hscp_locality[lookup$hscp2019name %in% input$areas]
+      lookup$hscp_locality[lookup$hscp2019name %in% areas]
     } else {
-      input$areas
+      areas
     }
     localities <- sort(unique(localities))
     sdc <- by_hscp && isTRUE(input$sdc)
@@ -128,7 +132,7 @@ server <- function(input, output, session) {
         basename(tempfile("job-"))
       ),
       requester = requester,
-      selection = paste(input$areas, collapse = "; "),
+      selection = paste(areas, collapse = "; "),
       localities = paste(localities, collapse = "\n"),
       create_sdc = as.character(sdc),
       create_data_workbook = as.character(data),
@@ -141,7 +145,7 @@ server <- function(input, output, session) {
       outputs = "",
       errors = ""
     )
-    files <- requested_files(localities, input$areas, sdc, data, output_dir)
+    files <- requested_files(localities, areas, sdc, data, output_dir)
     existing <- existing_files(files)
     if (nrow(existing)) {
       pending(request)
