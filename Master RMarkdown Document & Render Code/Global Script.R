@@ -1532,6 +1532,7 @@ build_profiles <- function(
       new_session = FALSE,
       output_format = "officedown::rdocx_document",
       config_file = "_bookdown.yaml",
+      quiet = TRUE,
       envir = locality_environment
     )
 
