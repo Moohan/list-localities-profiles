@@ -1,24 +1,18 @@
-name: phs_project_checks.yaml
-
+name: PHS checks (fork test)
 on:
-  push:
-    branches: [main]
   pull_request:
-  merge_group: 
+    types: [opened, reopened, synchronize, ready_for_review]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pull-requests: read
+  contents: write
+  pull-requests: write
 
 jobs:
-  PHS-project-checks:
-    uses: Public-Health-Scotland/actions/.github/workflows/phs_project_checks.yaml@v3.3.0
+  checks:
+    uses: Moohan/actions-phs/.github/workflows/phs_project_checks.yaml@579722b571b5e41066c3695e360df19bc8c6e707
     with:
       style: air
       lint_changed_files_only: true
       lint_error_on_lint: false
-    permissions:
-      contents: write
-      pull-requests: write
-    secrets: inherit
