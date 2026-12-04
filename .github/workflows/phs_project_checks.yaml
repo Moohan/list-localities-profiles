@@ -1,24 +1,15 @@
-name: phs_project_checks.yaml
-
+name: PHS syntax diagnostics (expected failure)
 on:
-  push:
-    branches: [main]
   pull_request:
-  merge_group: 
-  workflow_dispatch:
-
+    types: [opened, reopened, synchronize]
+    branches: [main]
 permissions:
-  contents: read
-  pull-requests: read
-
+  contents: write
+  pull-requests: write
 jobs:
-  PHS-project-checks:
-    uses: Public-Health-Scotland/actions/.github/workflows/phs_project_checks.yaml@v3.3.0
+  checks:
+    uses: Moohan/actions-phs/.github/workflows/phs_project_checks.yaml@4f00c39f9491782ab08b5467326e6e02fa6231b7
     with:
       style: air
       lint_changed_files_only: true
       lint_error_on_lint: false
-    permissions:
-      contents: write
-      pull-requests: write
-    secrets: inherit
