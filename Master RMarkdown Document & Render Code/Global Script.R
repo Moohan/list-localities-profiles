@@ -235,10 +235,6 @@ count_localities <- function(locality_lookup, hscp_name) {
   return(sum(locality_lookup[["hscp2019name"]] == hscp_name))
 }
 
-hscps <- read_in_localities() |>
-  select(hscp2019name) |>
-  unique()
-
 ## Function to read in latest SPD file ----
 
 # No arguments needed, just use read_in_latest_postcodes()
@@ -668,29 +664,25 @@ scotpho_bar_chart_HSCP <- function(data, chart_title, xaxis_title) {
 ## Checking for missing data
 check_missing_data_scotpho <- function(data) {
   data |>
-    filter(area_type == "HSCP") |>
+    filter(area_type == "Locality") |>
     filter(year == max(year)) |>
-    right_join(
-      read_in_localities(),
-      by = c("area_name" = "hscp2019name"),
-      multiple = "any"
-    ) |>
+    right_join(read_in_localities(), by = c("area_name" = "hscp_locality")) |>
     filter(is.na(indicator)) |>
-    select(area_name)
+    select(area_name, hscp2019name)
 }
 
+
 check_missing_data_scotpho_hscp <- function(data) {
+  hscps <- read_in_localities() |>
+    distinct(hscp2019name)
   data |>
     filter(area_type == "HSCP") |>
-    filter(year == max(year)) |>
-    right_join(
-      hscps,
-      by = c("area_name" = "hscp2019name"),
-      multiple = "any"
-    ) |>
+    filter(year == max(year, na.rm = TRUE)) |>
+    right_join(hscps, by = c("area_name" = "hscp2019name")) |>
     filter(is.na(indicator)) |>
-    select(area_name)
+    distinct(area_name)
 }
+
 ### Unscheduled care functions - can be used across other topics ### ----
 
 # Reformat age groups to specific strings shown i.e. add spaces

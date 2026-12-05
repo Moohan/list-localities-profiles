@@ -67,7 +67,7 @@ on.exit(httr::set_config(old_cfg, override = TRUE), add = TRUE)
 
 # There are several stages to the profiles:
 # 1. Looping through each HSCP doing the following:
-# 1a. Run each section script for that locality
+# 1a. Run each section script for that HSCP
 # 1b. Run the Rmd for the main body of the profiles
 # 1c. Run the Rmd for the summary tables
 
@@ -127,10 +127,6 @@ for (HSCP in hscp_list) {
     "OFFICIAL_SENSITIVE_VMO"
   )
 
-  if (file_exists(final_document_path)) {
-    file_delete(final_document_path)
-  }
-
   if (!dir_exists(path_dir(final_document_path))) {
     dir_create(path_dir(final_document_path), recurse = TRUE)
   }
@@ -138,6 +134,9 @@ for (HSCP in hscp_list) {
   if (file_exists(final_document_path)) {
     file_delete(final_document_path)
   }
+
+  file_move(path = tmp_document_path, new_path = final_document_path)
+  file_chown(path = final_document_path, group_id = "LIST_analytics")
 
   # End of loop housekeeping ----
   # Clean up the environment by restoring it to the 'pre-loop' state.

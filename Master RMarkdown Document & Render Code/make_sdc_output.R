@@ -22,6 +22,8 @@ output_dir <- path(
   "background data"
 )
 
+dir_create(output_dir, recurse = TRUE)
+
 # Read in locality lookup table
 lookup <- read_in_localities()
 
@@ -87,7 +89,7 @@ for (HSCP in hscp_list) {
     ),
     \(data, name) {
       data |>
-        filter(location == HSCP) |>
+        filter(location == HSCP, area_type == "HSCP") |>
         select(financial_year, n = any_of(c("read_28", "n"))) |>
         mutate(
           HSCP = HSCP,
@@ -154,7 +156,7 @@ for (HSCP in hscp_list) {
         select(
           measure = any_of(c("total_ltc", "key", "Prevalence")),
           any_of("age_group"),
-          n = any_of(c("people", "value"))
+          n = any_of(c("people", "value", "hscp_n"))
         ) |>
         mutate(
           HSCP = HSCP,
@@ -175,10 +177,7 @@ for (HSCP in hscp_list) {
   # **Write data to Excel file** ----
   # Save the processed data for all localities in the HSCP to an Excel file
   save_dataframes_to_excel(
-    dataframes = map(
-      list(smr01_based_all, smr01_age_all, ltc_all),
-      bind_rows # Combine lists of dataframes into single dataframes
-    ),
+    dataframes = list(smr01_based_all[[HSCP]], smr01_age_all[[HSCP]], ltc_all[[HSCP]]),
     sheet_names = c("SMR01_based", "SMR01_Age_Groups", "LTCs_Age_Groups"),
     file_path = path(
       output_dir,

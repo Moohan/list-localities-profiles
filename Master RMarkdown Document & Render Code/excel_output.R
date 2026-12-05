@@ -22,131 +22,72 @@ stopifnot(all(hscp_list %in% unique(lookup$hscp2019name)))
 # Loop over HSCP ----
 # 'looping' over one HSCP is fine.
 for (HSCP in hscp_list) {
-  # Create list of localities in chosen HSCP
-  locality_list <- lookup |>
-    filter(hscp2019name == HSCP) |>
-    distinct(hscp_locality) |>
-    pull(hscp_locality)
-
   loop_env <- c(ls(), "loop_env")
 
-  ## Loop to create the profiles for all the localities in the list
+  # demographics
+  source("Demographics/1. Demographics - Population.R")
+  population_estimates <- pops |> filter(hscp2019name == HSCP, hscp_locality == "Partnership Total")
+  source("Demographics/2. Demographics - SIMD.R")
+  # lifestyle & risk factors
+  source("Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R")
 
-  # Determine the number of outputs
-  # num_outputs <- length(demo_list(LOCALITY[[1]]))
+  # unscheduled care
+  source("Unscheduled Care/2. Unscheduled Care outputs.R")
 
-  # Create an empty list to store dataframes for each output
-  excel_output <- vector("list", length = 38)
+  # general health
+  source("Population Health/3. Population Health Outputs.R")
 
-  # excel_output <- list()
+  # housing
+  source("Households/Households Code.R")
 
-  # 2. Loop through each locality to create the appended excel output
-  for (LOCALITY in locality_list) {
-    ## 2a) Source in all the scripts for a given LOCALITY
-    # demographics
-    source("Demographics/1. Demographics - Population.R")
-    source("Demographics/2. Demographics - SIMD.R")
-    # lifestyle & risk factors
-    source("Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R")
+  # services
+  source("Services/2. Services data manipulation & table.R")
 
-    # unscheduled care
-    source("Unscheduled Care/2. Unscheduled Care outputs.R")
+  # Define data frames and their corresponding sheet names
+  df <- list(
+    "Population_Estimates" = population_estimates,
+    "Population_Projections" = pop_proj_dat,
+    "SIMD_HSCP_2022" = simd_perc_breakdown,
+    "SIMD_Domains_2016" = simd2016_dom,
+    "SIMD_Domains_2022" = simd2020_dom,
+    "Care_Home" = markers_care_home,
+    "Emergency_Dep" = markers_emergency_dep,
+    "GP" = markers_gp,
+    "Minor_Injuries_Unit" = markers_miu,
+    "Housing_Data" = house_dat1,
+    "Housing_Council_Tax_Band" = house_dat2,
+    "Life_Expectancy" = filter(life_exp, area_name == HSCP, area_type == "HSCP"),
+    "Deaths_Aged_15_44" = filter(deaths_15_44, area_name == HSCP, area_type == "HSCP"),
+    "Long_Term_Conditions" = filter(ltc, hscp2019name == HSCP),
+    "Cancer_Registrations" = filter(cancer_reg, area_name == HSCP, area_type == "HSCP"),
+    "Early_Deaths_Cancer" = filter(early_deaths_cancer, area_name == HSCP, area_type == "HSCP"),
+    "Asthma_Hospitalisations" = filter(asthma_hosp, area_name == HSCP, area_type == "HSCP"),
+    "CHD_Hospitalisations" = filter(chd_hosp, area_name == HSCP, area_type == "HSCP"),
+    "COPD_Hospitalisations" = filter(copd_hosp, area_name == HSCP, area_type == "HSCP"),
+    "MH_Prescriptions" = filter(adp_presc, area_name == HSCP, area_type == "HSCP"),
+    "Alcohol_Admissions" = filter(alcohol_hosp, area_name == HSCP, area_type == "HSCP"),
+    "Alcohol_Deaths" = filter(alcohol_deaths, area_name == HSCP, area_type == "HSCP"),
+    "Drug_Admissions" = filter(drug_hosp, area_name == HSCP, area_type == "HSCP"),
+    "Bowel_Screening" = filter(bowel_screening, area_name == HSCP, area_type == "HSCP"),
+    "Emergency_Admissions" = filter(emergency_adm_areas, location == HSCP, area_type == "HSCP"),
+     "Emergency_Admissions_Age" = emergency_adm_age,
+    "Unscheduled_Bed_Days" = filter(bed_days_areas, location == HSCP, area_type == "HSCP"),
+    "Unscheduled_Bed_Days_Age" = bed_days_age,
+    "AE_attendances" = filter(ae_att_areas, location == HSCP, area_type == "HSCP"),
+    "AE_attendances_Age" = ae_att_age,
+    "Readmissions" = filter(readmissions_areas, location == HSCP, area_type == "HSCP"),
+    "Readmissions_Age" = readmissions_age,
+    "Delayed_Discharge" = filter(delayed_disch_areas, location == HSCP, area_type == "HSCP"),
+    "Fall_Admissions" = filter(falls_areas, location == HSCP, area_type == "HSCP"), # Need to add Scotland & HB to this
+    "Preventable_admission_PPA" = filter(ppa_areas, location == HSCP, area_type == "HSCP"), # Need to add Scotland & HB to this
+    "psych_admissions" = filter(psych_hosp, area_name == HSCP, area_type == "HSCP"), # Need to add Scotland & HB to this
+    "MH_bed_days" = filter(bed_days_mh_areas, location == HSCP, area_type == "HSCP"),
+    "bed_days_mh_age" = bed_days_mh_age
+  )
 
-    # general health
-    source("Population Health/3. Population Health Outputs.R")
-
-    # housing
-    source("Households/Households Code.R")
-
-    # services
-    source("Services/2. Services data manipulation & table.R")
-
-    # Define data frames and their corresponding sheet names
-    df <- list(
-      "Population_Estimates" = pops[pops$hscp_locality == LOCALITY, ],
-      "Population_Projections" = pop_proj_dat,
-      "SIMD_Locality_2022" = simd_perc_breakdown,
-      "SIMD_Domains_2016" = simd2016_dom,
-      "SIMD_Domains_2022" = simd2020_dom,
-      "Care_Home" = markers_care_home[
-        markers_care_home$hscp_locality == LOCALITY,
-      ],
-      "Emergency_Dep" = markers_emergency_dep[
-        markers_emergency_dep$hscp_locality == LOCALITY,
-      ],
-      "GP" = markers_gp[markers_gp$hscp_locality == LOCALITY, ],
-      "Minor_Injuries_Unit" = markers_miu[
-        markers_miu$hscp_locality == LOCALITY,
-      ],
-      "Housing_Data" = house_dat1,
-      "Housing_Council_Tax_Band" = house_dat2,
-      "Life_Expectancy" = life_exp[life_exp$area_name == LOCALITY, ],
-      "Deaths_Aged_15_44" = deaths_15_44[deaths_15_44$area_name == LOCALITY, ],
-      "Long_Term_Conditions" = ltc[ltc$hscp_locality == LOCALITY, ],
-      "Cancer_Registrations" = cancer_reg[cancer_reg$area_name == LOCALITY, ],
-      "Early_Deaths_Cancer" = early_deaths_cancer[
-        early_deaths_cancer$area_name == LOCALITY,
-      ],
-      "Asthma_Hospitalisations" = asthma_hosp[
-        asthma_hosp$area_name == LOCALITY,
-      ],
-      "CHD_Hospitalisations" = chd_hosp[chd_hosp$area_name == LOCALITY, ],
-      "COPD_Hospitalisations" = copd_hosp[copd_hosp$area_name == LOCALITY, ],
-      "MH_Prescriptions" = adp_presc[adp_presc$area_name == LOCALITY, ],
-      "Alcohol_Admissions" = alcohol_hosp[alcohol_hosp$area_name == LOCALITY, ],
-      "Alcohol_Deaths" = alcohol_deaths[alcohol_deaths$area_name == LOCALITY, ],
-      "Drug_Admissions" = drug_hosp[drug_hosp$area_name == LOCALITY, ],
-      "Bowel_Screening" = bowel_screening[
-        bowel_screening$area_name == LOCALITY,
-      ],
-      "Emergency_Admissions" = emergency_adm_areas[
-        emergency_adm_areas$location == LOCALITY,
-      ],
-      "Emergency_Admissions_Age " = emergency_adm_age[
-        emergency_adm_age$hscp_locality == LOCALITY,
-      ],
-      "Unscheduled_Bed_Days" = bed_days_areas[
-        bed_days_areas$location == LOCALITY,
-      ],
-      "Unscheduled_Bed_Days_Age" = bed_days_age[
-        bed_days_age$hscp_locality == LOCALITY,
-      ],
-      "AE_attendances" = ae_att_areas[ae_att_areas$location == LOCALITY, ],
-      "AE_attendances_Age" = ae_att_age[ae_att_age$hscp_locality == LOCALITY, ],
-      "Readmissions" = readmissions_areas[
-        readmissions_areas$location == LOCALITY,
-      ],
-      "Readmissions_Age" = readmissions_age,
-      "Delayed_Discharge" = delayed_disch_areas[
-        delayed_disch_areas$location == LOCALITY,
-      ],
-      "Fall_Admissions" = falls_areas[falls_areas$location == LOCALITY, ], # Need to add Scotland & HB to this
-      "Preventable_admission_PPA" = ppa_areas[ppa_areas$location == LOCALITY, ], # Need to add Scotland & HB to this
-      "psych_admissions" = psych_hosp[psych_hosp$area_name == LOCALITY, ], # Need to add Scotland & HB to this
-      "MH_bed_days" = bed_days_mh_areas[
-        bed_days_mh_areas$location == LOCALITY,
-      ],
-      "bed_days_mh_age" = bed_days_mh_age[
-        bed_days_mh_age$hscp_locality == LOCALITY,
-      ]
-    )
-
-    # Loop over each dataframe in the df list to add locality and append to the output list
-    for (i in seq_along(df)) {
-      # Get the current dataframe
-      output <- df[[i]]
-
-      # Add locality name to the output dataframe
-      output$locality <- LOCALITY
-
-      # Combine the current dataframe with existing dataframes for the same output
-      excel_output[[i]] <- rbind(excel_output[[i]], output) # append(excel_output[[i]], output)
-    }
-  }
+  excel_output <- map(df, \(output) mutate(output, HSCP = .env$HSCP))
 
   wb <- createWorkbook()
-
-  names(excel_output) <- names(df)
 
   excel_names <- names(df)
 
@@ -174,21 +115,16 @@ for (HSCP in hscp_list) {
 
   index_data <- data.frame(Sheet_name = excel_names)
 
-  excel_output <- c(index_data, excel_output)
-
   addWorksheet(wb, sheetName = "Index")
 
   writeData(wb, sheet = "Index", x = index_data)
 
   # Save the workbook to a file
+  output_dir <- path(lp_path, "Master RMarkdown Document & Render Code", "Output", "background data")
+  dir_create(output_dir, recurse = TRUE)
   saveWorkbook(
     wb,
-    paste0(
-      lp_path,
-      "Master RMarkdown Document & Render Code/Output/background data/",
-      HSCP,
-      " - HSCP Profile data.xlsx"
-    ),
+    path(output_dir, paste0(gsub("[/\\\\]", "-", HSCP), " - HSCP Profile data.xlsx")),
     overwrite = TRUE
   )
   rm(list = setdiff(ls(), loop_env))
