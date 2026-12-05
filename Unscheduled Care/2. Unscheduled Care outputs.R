@@ -114,9 +114,10 @@ pop_areas <- pops %>%
   filter(hscp2019name == HSCP) %>%
   select(-hb2019name) %>%
   group_by(financial_year, year, hscp2019name) %>%
-  summarise_all(sum) %>%
+  summarise(across(everything(), sum)) %>%
   ungroup() |>
   rename(location = hscp2019name) %>%
+  mutate(area_type = "HSCP") %>%
   # Add a partnership total
   # Add HB total
   bind_rows(
@@ -126,7 +127,8 @@ pop_areas <- pops %>%
       group_by(financial_year, year, hb2019name) %>%
       summarise(across(everything(), sum)) %>%
       ungroup() %>%
-      rename(location = hb2019name)
+      rename(location = hb2019name) %>%
+      mutate(area_type = "HB")
   ) %>%
   # Add a Scotland total
   bind_rows(
@@ -135,7 +137,7 @@ pop_areas <- pops %>%
       group_by(financial_year, year) %>%
       summarise(across(everything(), sum)) %>%
       ungroup() %>%
-      mutate(location = "Scotland")
+      mutate(location = "Scotland", area_type = "Scotland")
   ) %>%
   pivot_longer(
     "Pop0_17":"total_pop",
@@ -239,8 +241,8 @@ aggregate_usc_area_data <- function(data) {
 
   pts_hb <- data %>%
     left_join(
-      select(localities, hscp_locality, hb2019name),
-      by = join_by(hscp_locality)
+      select(localities, hscp2019name, hscp_locality, hb2019name),
+      by = join_by(hscp2019name, hscp_locality)
     ) %>%
     filter(hb2019name == HB) %>%
     mutate(location = hb2019name) %>%
@@ -303,6 +305,8 @@ age_group_trend_usc <- function(
 area_trend_usc <- function(data_for_plot, plot_title, yaxis_title, source) {
   data_for_plot %>%
     mutate(
+      location = if_else(HSCP == HB & location == HSCP,
+        paste0(location, " (", area_type, ")"), as.character(location)),
       location = fct_reorder(
         as.factor(str_wrap(location, 23)),
         as.numeric(area_type)
@@ -404,7 +408,7 @@ emergency_adm_areas <- emergency_adm %>%
   aggregate_usc_area_data() %>%
   left_join(
     pop_areas_all_ages,
-    by = join_by(financial_year, location)
+    by = join_by(financial_year, location, area_type)
   ) %>%
   mutate(data = round_half_up(n / pop * 100000)) %>%
   drop_na(year)
@@ -439,7 +443,7 @@ word_change_rate <- word_change_calc(latest_emergency_adm_loc2, first_fy_rate)
 # HSCP
 hscp_emergency_adm <- emergency_adm_areas %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -459,7 +463,7 @@ word_change_hscp <- word_change_calc(hscp_emergency_adm2, first_fy_hscp)
 # Scotland
 scot_emergency_adm <- emergency_adm_areas %>%
   filter(
-    location == "Scotland",
+    location == "Scotland", area_type == "Scotland",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -470,7 +474,7 @@ scot_emergency_adm2 <- scot_emergency_adm %>% pull(data)
 first_fy_scot <- filter(
   emergency_adm_areas,
   financial_year == min(financial_year),
-  location == "Scotland"
+  location == "Scotland", area_type == "Scotland"
 )$data
 
 scot_rate_change <- percent_change_calc(scot_emergency_adm2, first_fy_scot)
@@ -479,7 +483,7 @@ word_change_scot <- word_change_calc(scot_emergency_adm2, first_fy_scot)
 # NHS health board
 hb_emergency_adm <- emergency_adm_areas %>%
   filter(
-    location == HB,
+    location == HB, area_type == "HB",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -490,7 +494,7 @@ hb_emergency_adm2 <- hb_emergency_adm %>% pull(data)
 first_fy_hb <- filter(
   emergency_adm_areas,
   financial_year == min(financial_year),
-  location == HB
+  location == HB, area_type == "HB"
 )$data
 
 hb_rate_change <- percent_change_calc(hb_emergency_adm2, first_fy_hb)
@@ -599,7 +603,7 @@ BDs_age_ts <- age_group_trend_usc(
 bed_days_areas <- bed_days %>%
   rename(n = bed_days) %>%
   aggregate_usc_area_data() %>%
-  left_join(pop_areas_all_ages, by = join_by(financial_year, location)) %>%
+  left_join(pop_areas_all_ages, by = join_by(financial_year, location, area_type)) %>%
   mutate(data = round_half_up(n / pop * 100000)) %>%
   drop_na(year)
 
@@ -631,7 +635,7 @@ first_fy_hscp_ubd <- filter(
 )$data
 
 hscp_bed_days <- bed_days_areas %>%
-  filter(location == HSCP, year == max(year)) %>%
+  filter(location == HSCP, area_type == "HSCP", year == max(year)) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
 hscp_bed_days1 <- hscp_bed_days %>% pull(formatted_data)
@@ -648,7 +652,7 @@ first_fy_scot_ubd <- filter(
 )$data
 
 scot_bed_days <- bed_days_areas %>%
-  filter(location == "Scotland", year == max(year)) %>%
+  filter(location == "Scotland", area_type == "Scotland", year == max(year)) %>%
   mutate(formatted_data = format(data, big.mark = ","))
 
 scot_bed_days1 <- scot_bed_days %>% pull(formatted_data)
@@ -660,7 +664,7 @@ scot_change_ubd <- word_change_calc(scot_bed_days2, first_fy_scot_ubd)
 # NHS health board
 hb_bed_days <- bed_days_areas %>%
   filter(
-    location == HB,
+    location == HB, area_type == "HB",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -670,7 +674,7 @@ hb_bed_days2 <- hb_bed_days %>% pull(data)
 first_fy_hb_ubd <- filter(
   bed_days_areas,
   financial_year == min(financial_year),
-  location == HB
+  location == HB, area_type == "HB"
 )$data
 
 hb_rate_change_ubd <- percent_change_calc(hb_bed_days2, first_fy_hb_ubd)
@@ -785,7 +789,7 @@ BDMH_age_ts <- age_group_trend_usc(
 bed_days_mh_areas <- bed_days_mh %>%
   rename(n = bed_days) %>%
   aggregate_usc_area_data() %>%
-  left_join(pop_areas_all_ages, by = join_by(financial_year, location)) %>%
+  left_join(pop_areas_all_ages, by = join_by(financial_year, location, area_type)) %>%
   mutate(data = round_half_up(n / pop * 100000)) %>%
   drop_na(year)
 
@@ -887,7 +891,7 @@ loc_word_change_beds_mh <- word_change_calc(
 
 hscp_bed_days_mh <- bed_days_mh_areas %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -897,7 +901,7 @@ hscp_bed_days_mh2 <- hscp_bed_days_mh %>% pull(data)
 
 first_hscp_bed_days_mh <- bed_days_mh_areas %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == min(year)
   ) %>%
   pull(data)
@@ -913,7 +917,7 @@ hscp_word_change_beds_mh <- word_change_calc(
 
 scot_bed_days_mh <- bed_days_mh_areas %>%
   filter(
-    location == "Scotland",
+    location == "Scotland", area_type == "Scotland",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -923,7 +927,7 @@ scot_bed_days_mh2 <- scot_bed_days_mh %>% pull(data)
 
 first_scot_bed_days_mh <- bed_days_mh_areas %>%
   filter(
-    location == "Scotland",
+    location == "Scotland", area_type == "Scotland",
     year == min(year)
   ) %>%
   pull(data)
@@ -940,7 +944,7 @@ scot_word_change_beds_mh <- word_change_calc(
 # NHS health board
 hb_mh_beddays <- bed_days_mh_areas %>%
   filter(
-    location == HB,
+    location == HB, area_type == "HB",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -951,7 +955,7 @@ hb_mh_beddays2 <- hb_mh_beddays %>% pull(data)
 first_fy_hb_mh <- filter(
   bed_days_mh_areas,
   financial_year == min(financial_year),
-  location == HB
+  location == HB, area_type == "HB"
 )$data
 
 hb_rate_change_mh <- round(
@@ -1012,7 +1016,7 @@ AandE_age_ts <- age_group_trend_usc(
 ae_att_areas <- ae_attendances %>%
   rename(n = attendances) %>%
   aggregate_usc_area_data() %>%
-  left_join(pop_areas_all_ages, by = join_by(financial_year, location)) %>%
+  left_join(pop_areas_all_ages, by = join_by(financial_year, location, area_type)) %>%
   mutate(data = round_half_up(n / pop * 100000)) %>%
   drop_na(year)
 
@@ -1119,7 +1123,7 @@ word_change_rate_ae_areas <- word_change_calc(
 
 hscp_ae_att <- ae_att_areas %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1144,7 +1148,7 @@ word_change_rate_ae_areas_hscp <- word_change_calc(
 
 scot_ae_att <- ae_att_areas %>%
   filter(
-    location == "Scotland",
+    location == "Scotland", area_type == "Scotland",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1154,7 +1158,7 @@ scot_ae_att2 <- scot_ae_att %>% pull(data)
 first_fy_scot_ae <- filter(
   ae_att_areas,
   financial_year == min(financial_year),
-  location == "Scotland"
+  location == "Scotland", area_type == "Scotland"
 )$data
 
 percent_rate_change_ae_areas_scot <- percent_change_calc(
@@ -1169,7 +1173,7 @@ word_change_rate_ae_areas_scot <- word_change_calc(
 # NHS health board
 hb_ae_att <- ae_att_areas %>%
   filter(
-    location == HB,
+    location == HB, area_type == "HB",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1179,7 +1183,7 @@ hb_ae2 <- hb_ae_att %>% pull(data)
 first_fy_hb_ae <- filter(
   ae_att_areas,
   financial_year == min(financial_year),
-  location == HB
+  location == HB, area_type == "HB"
 )$data
 
 hb_rate_change_ae <- percent_change_calc(hb_ae2, first_fy_hb_ae)
@@ -1220,7 +1224,7 @@ delayed_disch <- read_parquet(paste0(
 delayed_disch_areas <- delayed_disch %>%
   rename(n = dd_bed_days) %>%
   aggregate_usc_area_data() %>%
-  left_join(pop_areas_65plus, by = join_by(financial_year, location)) %>%
+  left_join(pop_areas_65plus, by = join_by(financial_year, location, area_type)) %>%
   mutate(data = round_half_up(n / pop * 100000)) %>%
   drop_na(year)
 
@@ -1242,7 +1246,7 @@ max_year_dd <- max(delayed_disch_areas$financial_year)
 
 hscp_dd <- delayed_disch_areas %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1252,7 +1256,7 @@ hscp_dd2 <- hscp_dd %>% pull(data)
 
 first_hscp_dd <- delayed_disch_areas %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == min(year)
   ) %>%
   pull(data)
@@ -1263,7 +1267,7 @@ word_change_rate_dd_hscp <- word_change_calc(hscp_dd2, first_hscp_dd)
 
 scot_dd <- delayed_disch_areas %>%
   filter(
-    location == "Scotland",
+    location == "Scotland", area_type == "Scotland",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1273,7 +1277,7 @@ scot_dd2 <- scot_dd %>% pull(data)
 
 first_scot_dd <- delayed_disch_areas %>%
   filter(
-    location == "Scotland",
+    location == "Scotland", area_type == "Scotland",
     year == min(year)
   ) %>%
   pull(data)
@@ -1284,7 +1288,7 @@ word_change_rate_dd_scot <- word_change_calc(scot_dd2, first_scot_dd)
 # NHS health board
 hb_dd <- delayed_disch_areas %>%
   filter(
-    location == HB,
+    location == HB, area_type == "HB",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1294,7 +1298,7 @@ hb_dd2 <- hb_dd %>% pull(data)
 first_fy_hb_dd <- filter(
   delayed_disch_areas,
   financial_year == min(financial_year),
-  location == HB
+  location == HB, area_type == "HB"
 )$data
 
 hb_rate_change_dd <- percent_change_calc(hb_dd2, first_fy_hb_dd)
@@ -1329,7 +1333,7 @@ falls <- read_parquet(paste0(import_folder, "falls_smr.parquet")) %>%
 falls_areas <- falls %>%
   rename(n = admissions) %>%
   aggregate_usc_area_data() %>%
-  left_join(pop_areas_65plus, by = join_by(financial_year, location)) %>%
+  left_join(pop_areas_65plus, by = join_by(financial_year, location, area_type)) %>%
   mutate(data = round_half_up(n / pop * 100000)) %>%
   drop_na(year)
 
@@ -1362,7 +1366,7 @@ word_change_rate_falls_loc <- word_change_calc(
 
 hscp_falls <- falls_areas %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1372,7 +1376,7 @@ hscp_falls2 <- hscp_falls %>% pull(data)
 
 first_falls_hscp <- falls_areas %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == min(year)
   ) %>%
   pull(data)
@@ -1385,7 +1389,7 @@ word_change_rate_falls_hscp <- word_change_calc(hscp_falls2, first_falls_hscp)
 
 scot_falls <- falls_areas %>%
   filter(
-    location == "Scotland",
+    location == "Scotland", area_type == "Scotland",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1395,7 +1399,7 @@ scot_falls2 <- scot_falls %>% pull(data)
 
 first_falls_scot <- falls_areas %>%
   filter(
-    location == "Scotland",
+    location == "Scotland", area_type == "Scotland",
     year == min(year)
   ) %>%
   pull(data)
@@ -1409,7 +1413,7 @@ word_change_rate_falls_scot <- word_change_calc(scot_falls2, first_falls_scot)
 # NHS health board
 hb_falls <- falls_areas %>%
   filter(
-    location == HB,
+    location == HB, area_type == "HB",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1420,7 +1424,7 @@ hb_falls2 <- hb_falls %>% pull(data)
 first_fy_hb_falls <- filter(
   falls_areas,
   financial_year == min(financial_year),
-  location == HB
+  location == HB, area_type == "HB"
 )$data
 
 hb_rate_change_falls <- round(
@@ -1483,7 +1487,7 @@ readmissions_areas <- left_join(
   read2,
   by = join_by(financial_year, location, area_type)
 ) %>%
-  left_join(pop_areas_all_ages, by = join_by(financial_year, location)) %>%
+  left_join(pop_areas_all_ages, by = join_by(financial_year, location, area_type)) %>%
   mutate(data = round_half_up(read_28 / discharges * 1000, 1)) %>%
   drop_na(year)
 
@@ -1572,14 +1576,14 @@ word_change_rate_re_area <- word_change_calc(latest_read_loc1, first_read_loc1)
 
 first_hscp_read <- readmissions_areas %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == min(year)
   ) %>%
   pull(data)
 
 hscp_read <- readmissions_areas %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == max(year)
   ) %>%
   pull(data)
@@ -1592,7 +1596,7 @@ word_change_rate_re_area_hscp <- word_change_calc(hscp_read, first_hscp_read)
 
 first_scot_read <- readmissions_areas %>%
   filter(
-    location == "Scotland",
+    location == "Scotland", area_type == "Scotland",
     year == min(year)
   ) %>%
   pull(data)
@@ -1600,7 +1604,7 @@ first_scot_read <- readmissions_areas %>%
 
 scot_read <- readmissions_areas %>%
   filter(
-    location == "Scotland",
+    location == "Scotland", area_type == "Scotland",
     year == max(year)
   ) %>%
   pull(data)
@@ -1614,7 +1618,7 @@ word_change_rate_re_area_scot <- word_change_calc(scot_read, first_scot_read)
 # NHS health board
 hb_read <- readmissions_areas %>%
   filter(
-    location == HB,
+    location == HB, area_type == "HB",
     year == max(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1625,7 +1629,7 @@ hb_read2 <- hb_read %>% pull(data)
 first_fy_hb_read <- filter(
   readmissions_areas,
   financial_year == min(financial_year),
-  location == HB
+  location == HB, area_type == "HB"
 )$data
 
 hb_rate_change_read <- percent_change_calc(hb_read2, first_fy_hb_read)
@@ -1698,12 +1702,12 @@ word_change_hb_read <- word_change_calc(hb_read2, first_fy_hb_read)
 #   pull(data)
 #
 # hscp_comm_6mo <- comm_6mo_areas %>%
-#   filter(location == HSCP,
+#   filter(location == HSCP, area_type == "HSCP",
 #          year == max(year)) %>%
 #   pull(data)
 #
 # scot_comm_6mo <- comm_6mo_areas %>%
-#   filter(location == "Scotland",
+#   filter(location == "Scotland", area_type == "Scotland",
 #          year == max(year)) %>%
 #   pull(data)
 #
@@ -1735,14 +1739,14 @@ ppa_65plus <- ppa %>%
   rename(n = admissions) %>%
   aggregate_usc_area_data() %>%
   rename(plus65tot = n) %>%
-  left_join(ppa_total, by = join_by(financial_year, location)) %>%
-  left_join(pop_areas_all_ages, by = join_by(financial_year, location)) %>%
+  left_join(ppa_total, by = join_by(financial_year, location, area_type)) %>%
+  left_join(pop_areas_all_ages, by = join_by(financial_year, location, area_type)) %>%
   mutate(data = round_half_up(plus65tot / n * 100, 1)) %>%
   drop_na(year)
 
 latest_ppa_65plus <- ppa_65plus %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == max(year)
   ) %>%
   pull(data)
@@ -1752,14 +1756,14 @@ ppa_under65 <- ppa %>%
   rename(n = admissions) %>%
   aggregate_usc_area_data() %>%
   rename(under65tot = n) %>%
-  left_join(ppa_total, by = join_by(financial_year, location)) %>%
-  left_join(pop_areas_all_ages, by = join_by(financial_year, location)) %>%
+  left_join(ppa_total, by = join_by(financial_year, location, area_type)) %>%
+  left_join(pop_areas_all_ages, by = join_by(financial_year, location, area_type)) %>%
   mutate(data = round_half_up(under65tot / n * 100, 1)) %>%
   drop_na(year)
 
 latest_ppa_under65 <- ppa_under65 %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == max(year)
   ) %>%
   pull(data)
@@ -1769,12 +1773,12 @@ latest_ppa_under65 <- ppa_under65 %>%
 ppa_areas <- ppa %>%
   rename(n = admissions) %>%
   aggregate_usc_area_data() %>%
-  left_join(pop_areas_all_ages, by = join_by(financial_year, location)) %>%
+  left_join(pop_areas_all_ages, by = join_by(financial_year, location, area_type)) %>%
   mutate(
     data = round_half_up(n / pop * 100000),
     location = factor(location, levels = c(LOCALITY, HSCP, HB, "Scotland"))
   ) %>%
-  arrange(location) %>%
+  arrange(area_type) %>%
   drop_na(year)
 
 
@@ -1813,7 +1817,7 @@ ppa_word_change <- word_change_calc(
 
 hscp_ppa <- ppa_areas %>%
   filter(
-    location == HSCP,
+    location == HSCP, area_type == "HSCP",
     year == max(year) | year == min(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1823,7 +1827,7 @@ ppa_word_change_hscp <- word_change_calc(hscp_ppa$data[2], hscp_ppa$data[1])
 
 scot_ppa <- ppa_areas %>%
   filter(
-    location == "Scotland",
+    location == "Scotland", area_type == "Scotland",
     year == max(year) | year == min(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1834,7 +1838,7 @@ word_change_scot_ppa <- word_change_calc(scot_ppa$data[2], scot_ppa$data[1])
 # NHS health board
 hb_ppa <- ppa_areas %>%
   filter(
-    location == HB,
+    location == HB, area_type == "HB",
     year == max(year) | year == min(year)
   ) %>%
   mutate(formatted_data = format(data, big.mark = ","))
@@ -1866,7 +1870,7 @@ psych_hosp <- read_csv(paste0(
   clean_scotpho_dat() %>%
   mutate(period_short = gsub("to", "-", substr(period, 1, 18), fixed = TRUE))
 
-check_missing_data_scotpho(psych_hosp)
+check_missing_data_scotpho_hscp(psych_hosp)
 
 ## Create variables for latest year
 latest_period_psych_hosp <- unique(
@@ -2129,8 +2133,7 @@ rm(
   pops_other_locs,
   pops_other_locs_65plus,
   populations,
-  populations_proxy_year,
-  ppa,
+    ppa,
   ppa_65plus,
   ppa_total,
   ppa_under65,
