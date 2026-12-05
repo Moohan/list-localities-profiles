@@ -907,6 +907,7 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
   LOCALITY <- locality_oi
 
   lookup <- read_in_localities()
+  HB <- unique(lookup$hb2019name[lookup$hscp2019name == HSCP])
 
   if ("summary_table.Rmd" %in% chapters_oi) {
     # Demographics ----

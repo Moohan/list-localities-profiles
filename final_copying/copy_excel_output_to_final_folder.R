@@ -14,8 +14,7 @@ lp_path <- path(
 # Set paths for the existing / new locations of the profiles
 output_dir <- path(
   lp_path,
-  "Master RMarkdown Document & Render Code",
-  "Output",
+  "Profiles Output",
   "background data"
 )
 # The directory will be created automatically.
@@ -30,7 +29,7 @@ hscp_list <- read_in_localities() |>
 
 # Create a dataframe with some details about the files
 profile_lookup <- tibble(
-  path = dir_ls(path = output_dir, glob = "* - HSCP Profile data.xlsx$"),
+  path = dir_ls(path = output_dir, glob = "* - HSCP Profile data.xlsx"),
   file_name = path_file(path),
   hscp = str_extract(
     string = file_name,
