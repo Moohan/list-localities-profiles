@@ -15,7 +15,7 @@ For the most recent time period available, `r HSCP` HSCP had:
 
 In `r pop_max_year`, the total population of `r HSCP` HSCP was `r total_population`. The graph below shows the population distribution of the HSCP. Overall, **`r gender_breakdown[gender_breakdown$sex == "M",]$perc`** of the population are male, and **`r gender_breakdown[gender_breakdown$sex == "F",]$perc`** are female.
 
-```{r population-pyramid, fig.width = 7, fig.height = 4, warning = FALSE, fig.cap = "A bar chart showing the population distribution of the locality grouped by age and sex"}
+```{r population-pyramid, fig.width = 7, fig.height = 4, warning = FALSE, fig.cap = "A bar chart showing the population distribution of the HSCP grouped by age and sex"}
 ftext(paste0("Figure ", figure_num, ": Population by age and sex."), table_heading_style)
 
 pop_pyramid
@@ -53,7 +53,7 @@ The following section explores the deprivation structure of `r HSCP` through the
 
 Of the `r pop_max_year` population in `r HSCP`, **`r perc_bottom_quintile`%** live in the most deprived Quintile (SIMD 1), and **`r perc_top_quintile`%** live in the least deprived Quintile (SIMD 5).
 
-```{r simd-map, fig.width = 8, warning = FALSE, fig.cap = 'A map of the locality which is broken down by data zones with the colouring showing the SIMD quintile for each.'}
+```{r simd-map, fig.width = 8, warning = FALSE, fig.cap = 'A map of the HSCP which is broken down by data zones with the colouring showing the SIMD quintile for each.'}
 ftext(paste0("Figure ", figure_num, ": Map of Data Zones within ", HSCP, " coloured by SIMD quintiles."), table_heading_style)
 
 simd_map

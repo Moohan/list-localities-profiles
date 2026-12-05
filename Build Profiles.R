@@ -131,12 +131,7 @@ for (HSCP in hscp_list) {
     dir_create(path_dir(final_document_path), recurse = TRUE)
   }
 
-  if (file_exists(final_document_path)) {
-    file_delete(final_document_path)
-  }
-
-  file_move(path = tmp_document_path, new_path = final_document_path)
-  file_chown(path = final_document_path, group_id = "LIST_analytics")
+  move_profile_to_stats(tmp_document_path, final_document_path)
 
   # End of loop housekeeping ----
   # Clean up the environment by restoring it to the 'pre-loop' state.

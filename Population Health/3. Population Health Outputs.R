@@ -255,10 +255,14 @@ life_exp_trend <- life_exp |>
 life_exp_table <- life_exp |>
   filter(
     year == latest_year_life_exp_otherareas,
-    area_name %in% c(HB, HSCP, "Scotland")
+    (area_name == HSCP & area_type == "HSCP") |
+      (area_name == HB & area_type == "Health board") |
+      (area_name == "Scotland" & area_type == "Scotland")
   ) %>%
   mutate(
     measure = round_half_up(measure, 1),
+    area_name = if_else(HSCP == HB & area_name == HSCP,
+      paste0(area_name, " (", area_type, ")"), area_name),
     area_type = ordered(
       area_type,
       levels = c("HSCP", "Health board", "Scotland")
@@ -432,7 +436,7 @@ disease_hosp <- bind_rows(
 ) |>
   filter(
     (area_name == HSCP & area_type == "HSCP") |
-      area_name == HB |
+      (area_name == HB & area_type == "Health board") |
       area_name == "Scotland"
   ) |>
   mutate(
@@ -458,12 +462,9 @@ highest_hosp_disease <- disease_hosp |>
 
 disease_hosp_table <- disease_hosp |>
   mutate(
-    area_order = case_when(
-      area_name == HSCP ~ 2L,
-      str_starts(area_name, fixed("NHS")) ~ 4L,
-      area_name == "Scotland" ~ 5L,
-      .default = 2L
-    )
+    area_order = as.integer(area_type),
+    area_name = if_else(HSCP == HB & area_name == HSCP,
+      paste0(area_name, " (", area_type, ")"), as.character(area_name))
   ) |>
   arrange(area_order) |>
   select(indicator, period_short, area_name, measure) |>
@@ -550,7 +551,6 @@ adp_presc_diff_scot <- if_else(
 slf_pops <- distinct(ltc, age_group, hscp_locality, hscp2019name, slf_adj_pop)
 
 slf_pop_loc <- slf_pops %>%
-  distinct(age_group, hscp2019name, slf_adj_pop) |>
   filter(hscp2019name == HSCP) |>
   # group by to get to HSCP level
   group_by(
@@ -1087,7 +1087,6 @@ top5_ltc_table <- bind_cols(
 rm(
   ltc_colours,
   ltc_pops_total_loc,
-  loc.ltc.table,
   hscp.ltc.table,
   top5ltc_scot
 )

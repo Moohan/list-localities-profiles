@@ -89,11 +89,11 @@ for (HSCP in hscp_list) {
     ),
     \(data, name) {
       data |>
-        filter(location == HSCP, area_type == "HSCP") |>
+        filter(location == .env$HSCP, area_type == "HSCP") |>
         select(financial_year, n = any_of(c("read_28", "n"))) |>
         mutate(
-          HSCP = HSCP,
-          name = name,
+          HSCP = .env$HSCP,
+          name = .env$name,
           .before = everything()
         ) |>
         filter(n < 10L) # Apply SDC filter (counts less than 10)
@@ -119,8 +119,8 @@ for (HSCP in hscp_list) {
           n = any_of(c("adm", "bed_days", "read_28", "attendances"))
         ) |>
         mutate(
-          HSCP = HSCP,
-          name = name,
+          HSCP = .env$HSCP,
+          name = .env$name,
           .before = everything()
         ) |>
         filter(n < 10L) # Apply SDC filter (counts less than 10)
@@ -159,8 +159,8 @@ for (HSCP in hscp_list) {
           n = any_of(c("people", "value", "hscp_n"))
         ) |>
         mutate(
-          HSCP = HSCP,
-          name = name,
+          HSCP = .env$HSCP,
+          name = .env$name,
           .before = everything()
         ) |>
         filter(n < 10L) # Apply SDC filter (counts less than 10)

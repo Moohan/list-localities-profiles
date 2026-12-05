@@ -508,8 +508,8 @@ scotpho_time_trend_HSCP <- function(
   data |>
     filter(
       (area_name == HSCP & area_type == "HSCP") |
-        area_name == HB |
-        area_name == "Scotland"
+        (area_name == HB & area_type == "Health board") |
+        (area_name == "Scotland" & area_type == "Scotland")
     ) |>
     filter(year >= max(year) - 10) |>
     mutate(
@@ -517,6 +517,8 @@ scotpho_time_trend_HSCP <- function(
         area_type,
         levels = c("HSCP", "Health board", "Scotland")
       ),
+      area_name = if_else(HSCP == HB & area_name == HSCP,
+        paste0(area_name, " (", area_type, ")"), area_name),
       area_name = fct_reorder(
         as.factor(str_wrap(area_name, 23)),
         as.numeric(area_type)
@@ -579,8 +581,8 @@ scotpho_bar_chart <- function(data, chart_title, xaxis_title) {
         c(LOCALITY, other_locs$hscp_locality) &
         area_type == "Locality") |
         (area_name == HSCP & area_type == "HSCP") |
-        area_name == HB |
-        area_name == "Scotland"
+        (area_name == HB & area_type == "Health board") |
+        (area_name == "Scotland" & area_type == "Scotland")
     ) |>
     mutate(
       text_highlight = area_name == LOCALITY,
@@ -588,6 +590,8 @@ scotpho_bar_chart <- function(data, chart_title, xaxis_title) {
         area_type,
         levels = c("Locality", "HSCP", "Health board", "Scotland")
       ),
+      area_name = if_else(HSCP == HB & area_name == HSCP,
+        paste0(area_name, " (", area_type, ")"), area_name),
       area_name = fct_reorder(as.factor(str_wrap(area_name, 28)), measure)
     ) |>
     arrange(area_name)
@@ -624,15 +628,17 @@ scotpho_bar_chart_HSCP <- function(data, chart_title, xaxis_title) {
     filter(
       (area_name %in% c(other_locs$hscp_locality) & area_type == "Locality") |
         (area_name == HSCP & area_type == "HSCP") |
-        area_name == HB |
-        area_name == "Scotland"
+        (area_name == HB & area_type == "Health board") |
+        (area_name == "Scotland" & area_type == "Scotland")
     ) |>
     mutate(
-      text_highlight = area_name == HSCP,
+      text_highlight = area_name == HSCP & area_type == "HSCP",
       area_type = factor(
         area_type,
         levels = c("Locality", "HSCP", "Health board", "Scotland")
       ),
+      area_name = if_else(HSCP == HB & area_name == HSCP,
+        paste0(area_name, " (", area_type, ")"), area_name),
       area_name = fct_reorder(as.factor(str_wrap(area_name, 28)), measure)
     ) |>
     arrange(area_name)
@@ -994,3 +1000,23 @@ orient <- function(document_path) {
 
   print(doc, target = document_path)
 }
+
+
+move_profile_to_stats <- function(document_path, output_path) {
+  staged_path <- tempfile(
+    pattern = ".lp-profile-",
+    tmpdir = fs::path_dir(output_path),
+    fileext = ".docx"
+  )
+  on.exit(unlink(staged_path), add = TRUE)
+
+  fs::file_copy(document_path, staged_path)
+  fs::file_chown(staged_path, group_id = "LIST_analytics")
+
+  if (!file.rename(staged_path, output_path)) {
+    stop("Could not replace the existing profile: ", output_path, call. = FALSE)
+  }
+
+  output_path
+}
+
