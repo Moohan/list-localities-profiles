@@ -1079,7 +1079,7 @@ top5ltc_hscp <- ltc_totals |>
   ) |>
   slice_max(n = 5, order_by = value, with_ties = FALSE) |>
   mutate(percent = round_half_up((value / ltc_pops_total_hscp) * 100, 2)) |>
-  select(-value) |>
+  rename(hscp_n = value) |>
   left_join(ltc_colours, by = join_by(topltc)) |>
   mutate(Prevalence = str_c(topltc, paste(percent, "%"), sep = "\n"))
 
