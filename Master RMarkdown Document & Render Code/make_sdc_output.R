@@ -156,7 +156,7 @@ for (HSCP in hscp_list) {
         select(
           measure = any_of(c("total_ltc", "key", "Prevalence")),
           any_of("age_group"),
-          n = any_of(c("people", "value"))
+          n = any_of(c("people", "value", "hscp_n"))
         ) |>
         mutate(
           HSCP = HSCP,
