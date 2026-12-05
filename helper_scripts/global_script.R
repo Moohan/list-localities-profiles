@@ -3,7 +3,7 @@
 # Contains various settings and functions to be used in other locality profile scripts
 
 # How to use this script:
-# source("Master RMarkdown Document & Render Code/Global Script.R)
+# source("helper_scripts/global_script.R)
 
 ## Packages for functions ----
 # (** note - should this contain all packages necessary for locality profiles?
@@ -862,78 +862,83 @@ add_cover_page <- function(
 
 
 create_testing_chapter <- function(chapters_oi, hscp_oi, output_directory) {
+  source <- function(file, ...) base::source(file, local = parent.frame(), ...)
+  scotpho_time_trend_HSCP <- scotpho_time_trend_HSCP
+  environment(scotpho_time_trend_HSCP) <- environment()
+  scotpho_bar_chart_HSCP <- scotpho_bar_chart_HSCP
+  environment(scotpho_bar_chart_HSCP) <- environment()
   output_dir <- output_directory
 
   HSCP <- hscp_oi
 
   lookup <- read_in_localities()
 
-  if ("Summary-Table.Rmd" %in% chapters_oi) {
+  if ("summary_table.Rmd" %in% chapters_oi) {
     # Demographics ----
-    source("Demographics/1. Demographics - Population.R")
-    source("Demographics/2. Demographics - SIMD.R")
+    source("chapter_data_scripts/demographics/01_demographics_population.R")
+    source("chapter_data_scripts/demographics/02_demographics_simd.R")
 
     # Housing ----
-    source("Households/Households Code.R")
+    source("chapter_data_scripts/households/households_code.R")
 
     # Services ----
-    source("Services/2. Services data manipulation & table.R")
-    source("Services/3. Service HSCP map.R")
+    source("chapter_data_scripts/services/02_services_data_manipulation_and_table.R")
+    source("chapter_data_scripts/services/03_service_hscp_map.R")
 
     # Population Health ----
-    source("Population Health/3. Population Health Outputs.R")
+    source("chapter_data_scripts/population_health/03_population_health_outputs.R")
 
     # Lifestyle & Risk Factors ----
-    source("Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R")
+    source("chapter_data_scripts/lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R")
 
     # Unscheduled Care ----
-    source("Unscheduled Care/2. Unscheduled Care outputs.R")
+    source("chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R")
   } else {
-    if ("Demographics.Rmd" %in% chapters_oi) {
+    if ("demographics.Rmd" %in% chapters_oi) {
       # Demographics ----
-      source("Demographics/1. Demographics - Population.R")
-      source("Demographics/2. Demographics - SIMD.R")
+      source("chapter_data_scripts/demographics/01_demographics_population.R")
+      source("chapter_data_scripts/demographics/02_demographics_simd.R")
     }
 
-    if ("Housing.Rmd" %in% chapters_oi) {
+    if ("housing.Rmd" %in% chapters_oi) {
       # Housing ----
-      source("Households/Households Code.R")
+      source("chapter_data_scripts/households/households_code.R")
     }
 
-    if ("Services.Rmd" %in% chapters_oi) {
+    if ("services.Rmd" %in% chapters_oi) {
       # Services ----
-      source("Services/2. Services data manipulation & table.R")
-      source("Services/3. Service HSCP map.R")
+      source("chapter_data_scripts/services/02_services_data_manipulation_and_table.R")
+      source("chapter_data_scripts/services/03_service_hscp_map.R")
     }
 
-    if ("Population-Health.Rmd" %in% chapters_oi) {
+    if ("population_health.Rmd" %in% chapters_oi) {
       # Population Health ----
-      source("Population Health/3. Population Health Outputs.R")
+      source("chapter_data_scripts/population_health/03_population_health_outputs.R")
     }
 
-    if ("Lifestyle-Risk-Factors.Rmd" %in% chapters_oi) {
+    if ("lifestyle_risk_factors.Rmd" %in% chapters_oi) {
       # Lifestyle & Risk Factors ----
-      source("Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R")
+      source("chapter_data_scripts/lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R")
     }
 
-    if ("Unscheduled-Care.Rmd" %in% chapters_oi) {
+    if ("unscheduled_care.Rmd" %in% chapters_oi) {
       # Unscheduled Care ----
-      source("Unscheduled Care/2. Unscheduled Care outputs.R")
+      source("chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R")
     }
   }
 
   # Appendices ----
-  source("Master RMarkdown Document & Render Code/Tables for Appendix.R")
+  source("helper_scripts/tables_for_appendix.R")
 
   chapters_oi_name <- chapters_oi %>%
     gsub(".Rmd", "", .) %>%
     paste(collapse = " ")
 
   # read _bookdown.yaml file
-  yaml_file <- yaml::read_yaml("lp_bookdown/_bookdown.yaml")
+  yaml_file <- yaml::read_yaml("bookdown_rmd_files/_bookdown.yaml")
 
   # change included chapters to relevant chapter(s) only + index.Rmd (sets formatting)
-  yaml_file$rmd_files <- unique(c("index.Rmd", chapters_oi, "Appendix.Rmd"))
+  yaml_file$rmd_files <- unique(c("index.Rmd", chapters_oi, "appendix.Rmd"))
 
   # write temporary yaml with relevant chapters to be used in rendering
   yaml::write_yaml(yaml_file, path(tempdir(), "_practice_chapter_temp.yaml"))
@@ -944,17 +949,16 @@ create_testing_chapter <- function(chapters_oi, hscp_oi, output_directory) {
 
   # render test chapter
   bookdown::render_book(
-    input = "lp_bookdown",
-    output_dir = output_dir,
-    output_file = output_doc_name,
+    input = "bookdown_rmd_files",
+    output_file = path(output_dir, output_doc_name),
     new_session = FALSE,
-    output_format = "bookdown::word_document2",
+    envir = environment(),
     config_file = path(tempdir(), "_practice_chapter_temp.yaml")
   )
 
   document_path <- path(output_dir, output_doc_name)
 
-  if ("Summary-Table.Rmd" %in% chapters_oi) {
+  if ("summary_table.Rmd" %in% chapters_oi) {
     orient(document_path)
   }
 
@@ -1020,3 +1024,375 @@ move_profile_to_stats <- function(document_path, output_path) {
   output_path
 }
 
+collect_data_workbook_tables <- function(hscp_environment) {
+  with(new.env(parent = hscp_environment), {
+    filter_hscp <- function(data, column) {
+      dplyr::filter(data, .data[[column]] == .env$HSCP, area_type == "HSCP")
+    }
+
+    tables <- list(
+      Population_Estimates = population_estimates,
+      Population_Projections = pop_proj_dat,
+      SIMD_HSCP_2022 = simd_perc_breakdown,
+      SIMD_Domains_2016 = simd2016_dom,
+      SIMD_Domains_2022 = simd2020_dom,
+      Care_Home = markers_care_home,
+      Emergency_Dep = markers_emergency_dep,
+      GP = markers_gp,
+      Minor_Injuries_Unit = markers_miu,
+      Housing_Data = house_dat1,
+      Housing_Council_Tax_Band = house_dat2,
+      Life_Expectancy = filter_hscp(life_exp, "area_name"),
+      Deaths_Aged_15_44 = filter_hscp(deaths_15_44, "area_name"),
+      Long_Term_Conditions = dplyr::filter(ltc, hscp2019name == .env$HSCP),
+      Cancer_Registrations = filter_hscp(cancer_reg, "area_name"),
+      Early_Deaths_Cancer = filter_hscp(early_deaths_cancer, "area_name"),
+      Asthma_Hospitalisations = filter_hscp(asthma_hosp, "area_name"),
+      CHD_Hospitalisations = filter_hscp(chd_hosp, "area_name"),
+      COPD_Hospitalisations = filter_hscp(copd_hosp, "area_name"),
+      MH_Prescriptions = filter_hscp(adp_presc, "area_name"),
+      Alcohol_Admissions = filter_hscp(alcohol_hosp, "area_name"),
+      Alcohol_Deaths = filter_hscp(alcohol_deaths, "area_name"),
+      Drug_Admissions = filter_hscp(drug_hosp, "area_name"),
+      Bowel_Screening = filter_hscp(bowel_screening, "area_name"),
+      Emergency_Admissions = filter_hscp(emergency_adm_areas, "location"),
+      Emergency_Admissions_Age = emergency_adm_age,
+      Unscheduled_Bed_Days = filter_hscp(bed_days_areas, "location"),
+      Unscheduled_Bed_Days_Age = bed_days_age,
+      AE_attendances = filter_hscp(ae_att_areas, "location"),
+      AE_attendances_Age = ae_att_age,
+      Readmissions = filter_hscp(readmissions_areas, "location"),
+      Readmissions_Age = readmissions_age,
+      Delayed_Discharge = filter_hscp(delayed_disch_areas, "location"),
+      Fall_Admissions = filter_hscp(falls_areas, "location"),
+      Preventable_admission_PPA = filter_hscp(ppa_areas, "location"),
+      psych_admissions = filter_hscp(psych_hosp, "area_name"),
+      MH_bed_days = filter_hscp(bed_days_mh_areas, "location"),
+      bed_days_mh_age = bed_days_mh_age
+    )
+
+    purrr::map(tables, function(table) {
+      table[["HSCP"]] <- rep(HSCP, nrow(table))
+      table
+    })
+  })
+}
+
+collect_sdc_workbook_tables <- function(hscp_environment) {
+  with(new.env(parent = hscp_environment), {
+    small_counts <- function(data, indicator, ...) {
+      data |>
+        dplyr::select(...) |>
+        dplyr::filter(n < 10L) |>
+        dplyr::mutate(
+          HSCP = .env$HSCP,
+          name = .env$indicator,
+          .before = dplyr::everything()
+        )
+    }
+
+    smr01_based <- purrr::imap(
+      list(
+        Preventable_Admissions_PPA = ppa_areas,
+        Emergency_Admissions = emergency_adm_areas,
+        Unscheduled_Bed_Days = bed_days_areas,
+        Readmissions = readmissions_areas,
+        AE_attendances = ae_att_areas,
+        Delayed_Discharges = delayed_disch_areas,
+        Fall_Admissions = falls_areas,
+        MH_bed_days = bed_days_mh_areas
+      ),
+      \(data, name) {
+        count_column <- if (name == "Readmissions") "read_28" else "n"
+        small_counts(
+          dplyr::filter(data, location == .env$HSCP, area_type == "HSCP"),
+          name,
+          financial_year,
+          n = dplyr::all_of(count_column)
+        )
+      }
+    )
+
+    smr01_age <- purrr::imap(
+      list(
+        Emergency_Admissions_Age = emergency_adm_age,
+        Unscheduled_Bed_Days_Age = bed_days_age,
+        Readmissions_Age = readmissions_age,
+        AE_Attendances_Age = ae_att_age,
+        Bed_Days_MH_Age = bed_days_mh_age
+      ),
+      \(data, name) {
+        count_column <- switch(
+          name,
+          Emergency_Admissions_Age = "adm",
+          Unscheduled_Bed_Days_Age = "bed_days",
+          Readmissions_Age = "read_28",
+          AE_Attendances_Age = "attendances",
+          Bed_Days_MH_Age = "bed_days"
+        )
+        small_counts(
+          data,
+          name,
+          financial_year,
+          age_group,
+          n = dplyr::all_of(count_column)
+        )
+      }
+    )
+
+    ltc <- list(
+      Long_Term_Conditions = small_counts(
+        ltc_multimorbidity,
+        "Long_Term_Conditions",
+        measure = total_ltc,
+        age_group,
+        n = people
+      ),
+      LTC_Types = small_counts(
+        ltc_types,
+        "LTC_Types",
+        measure = key,
+        n = value
+      ),
+      LTC_Top_5_Prevalence = small_counts(
+        top5ltc_hscp,
+        "LTC_Top_5_Prevalence",
+        measure = Prevalence,
+        n = hscp_n
+      )
+    )
+
+    list(
+      SMR01_based = purrr::list_rbind(smr01_based),
+      SMR01_Age_Groups = purrr::list_rbind(smr01_age),
+      LTCs_Age_Groups = purrr::list_rbind(ltc)
+    )
+  })
+}
+
+write_hscp_workbook <- function(tables, output_path, type) {
+  fs::dir_create(fs::path_dir(output_path), mode = "u=rwx,g=rwx,o=rx")
+  staged_dir <- tempfile(
+    pattern = ".lp-workbook-",
+    tmpdir = fs::path_dir(output_path)
+  )
+  fs::dir_create(staged_dir, mode = "u=rwx,g=,o=")
+  on.exit(fs::dir_delete(staged_dir), add = TRUE)
+  staged_path <- fs::path(staged_dir, basename(output_path))
+
+  if (type == "sdc") {
+    save_dataframes_to_excel(
+      dataframes = unname(tables),
+      sheet_names = names(tables),
+      file_path = staged_path
+    )
+    if (
+      !file.exists(staged_path) ||
+        !("[Content_Types].xml" %in%
+          utils::unzip(
+            staged_path,
+            list = TRUE
+          )$Name)
+    ) {
+      stop("Could not save workbook: ", output_path, call. = FALSE)
+    }
+  } else {
+    wb <- openxlsx::createWorkbook()
+    purrr::iwalk(tables, function(data, sheet) {
+      openxlsx::addWorksheet(wb, sheetName = sheet)
+      openxlsx::writeData(wb, sheet = sheet, x = data)
+      openxlsx::setColWidths(
+        wb,
+        sheet = sheet,
+        cols = seq_len(ncol(data)),
+        widths = "auto"
+      )
+    })
+    openxlsx::addWorksheet(wb, sheetName = "Index")
+    openxlsx::writeData(
+      wb,
+      sheet = "Index",
+      x = data.frame(Sheet_name = names(tables))
+    )
+    if (
+      !isTRUE(openxlsx::saveWorkbook(
+        wb,
+        staged_path,
+        overwrite = TRUE,
+        returnValue = TRUE
+      ))
+    ) {
+      stop("Could not save workbook: ", output_path, call. = FALSE)
+    }
+  }
+
+  phstemplates::apply_sensitivity_label(staged_path, "OFFICIAL_SENSITIVE_VMO")
+  fs::file_chown(staged_path, group_id = "LIST_analytics")
+  if (!file.rename(staged_path, output_path)) {
+    stop(
+      "Could not publish workbook: ",
+      output_path,
+      call. = FALSE
+    )
+  }
+  output_path
+}
+
+# Generate one profile per partnership using shared readers and isolated chapter environments.
+build_profiles <- function(
+  hscps,
+  output_dir,
+  progress = function(event) NULL,
+  create_sdc = FALSE,
+  create_data_workbook = FALSE
+) {
+  if (!fs::dir_exists(output_dir) ||
+      !fs::file_access(output_dir, mode = c("write", "execute"))) {
+    stop("Output directory is not writable: ", output_dir, call. = FALSE)
+  }
+  hscps <- unique(hscps)
+  lookup <- read_in_localities()
+  unknown <- setdiff(hscps, lookup$hscp2019name)
+  if (length(unknown) > 0L || length(hscps) == 0L) {
+    stop("No HSCPs selected or unknown HSCPs: ", toString(unknown), call. = FALSE)
+  }
+  rlang::check_installed("phstemplates", version = "1.3.0")
+  common_environment <- new.env(parent = environment(build_profiles))
+  common_environment$lookup <- lookup
+  common_environment$output_dir <- output_dir
+  common_environment$hscp_list <- hscps
+  temp_root <- fs::file_temp(pattern = "lp-profile-build-")
+  fs::dir_create(temp_root)
+  on.exit(fs::dir_delete(temp_root), add = TRUE)
+  inputs_dir <- fs::path(temp_root, "inputs")
+  documents_dir <- fs::path(temp_root, "docs")
+  fs::dir_create(c(inputs_dir, documents_dir))
+  bookdown_dir <- fs::path(inputs_dir, "bookdown_rmd_files")
+  fs::dir_copy("bookdown_rmd_files", bookdown_dir)
+  temp_cover_page <- fs::path(inputs_dir, "phs-mngtinfo-coverV2.docx")
+  fs::file_copy(fs::path(lp_path, "templates", "phs-mngtinfo-coverV2.docx"), temp_cover_page)
+  section_scripts <- c(
+    "chapter_data_scripts/demographics/01_demographics_population.R",
+    "chapter_data_scripts/demographics/02_demographics_simd.R",
+    "chapter_data_scripts/households/households_code.R",
+    "chapter_data_scripts/services/02_services_data_manipulation_and_table.R",
+    "chapter_data_scripts/services/03_service_hscp_map.R",
+    "chapter_data_scripts/population_health/03_population_health_outputs.R",
+    "chapter_data_scripts/lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R",
+    "chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R",
+    "helper_scripts/tables_for_appendix.R"
+  )
+  workbook_types <- c(if (create_sdc) "sdc", if (create_data_workbook) "data_workbook")
+  generate_profile <- function(hscp) {
+    hscp_environment <- new.env(parent = common_environment)
+    hscp_environment$HSCP <- hscp
+    hscp_environment$HB <- unique(lookup$hb2019name[lookup$hscp2019name == hscp])
+    hscp_environment$source <- function(file, ...) {
+      base::source(file, local = hscp_environment, ...)
+    }
+    for (helper in c("scotpho_time_trend_HSCP", "scotpho_bar_chart_HSCP")) {
+      f <- get(helper, envir = common_environment)
+      environment(f) <- hscp_environment
+      assign(helper, f, envir = hscp_environment)
+    }
+    if (fs::dir_exists(documents_dir)) fs::dir_delete(documents_dir)
+    fs::dir_create(documents_dir)
+    sys.source(section_scripts[[1L]], envir = hscp_environment)
+    if (create_data_workbook) {
+      hscp_environment$population_estimates <- dplyr::filter(
+        hscp_environment$pops, hscp2019name == hscp, hscp_locality == "Partnership Total"
+      )
+    }
+    purrr::walk(section_scripts[-1L], sys.source, envir = hscp_environment)
+    data_tables <- if (create_data_workbook) purrr::safely(collect_data_workbook_tables)(hscp_environment)
+    sdc_tables <- if (create_sdc) purrr::safely(collect_sdc_workbook_tables)(hscp_environment)
+    main_title <- paste0(gsub("[/\\\\]", "-", hscp), " - HSCP Profile")
+    output_filename <- paste0(main_title, ".docx")
+    temp_document <- bookdown::render_book(
+      input = bookdown_dir,
+      output_dir = documents_dir,
+      output_file = output_filename,
+      new_session = FALSE,
+      output_format = "officedown::rdocx_document",
+      config_file = "_bookdown.yaml",
+      envir = hscp_environment
+    )
+    orient(temp_document)
+    add_cover_page(temp_document, temp_cover_page, main_title)
+    phstemplates::apply_sensitivity_label(temp_document, "OFFICIAL_SENSITIVE_VMO")
+    list(
+      output_path = move_profile_to_stats(temp_document, fs::path(output_dir, output_filename)),
+      data_tables = data_tables,
+      sdc_tables = sdc_tables
+    )
+  }
+  make_row <- function(hscp, type, result, position, skipped = FALSE) {
+    status <- if (skipped) "skipped" else if (is.null(result$error)) "succeeded" else "failed"
+    output_path <- if (status == "succeeded") as.character(result$result) else NA_character_
+    error <- if (status == "succeeded") NA_character_ else conditionMessage(result$error)
+    progress(list(type = type, hscp = hscp, position = position,
+      total = length(hscps), status = status, output_path = output_path, error = error))
+    tibble::tibble(hscp = hscp, type = type, status = status, output_path = output_path, error = error)
+  }
+  results <- purrr::map(seq_along(hscps), function(position) {
+    hscp <- hscps[[position]]
+    progress(list(type = "hscp_profile", hscp = hscp, position = position,
+      total = length(hscps), status = "running"))
+    result <- purrr::safely(generate_profile)(hscp)
+    word <- make_row(hscp, "hscp_profile",
+      list(result = result$result$output_path, error = result$error), position)
+    workbooks <- purrr::map(workbook_types, function(type) {
+      if (!is.null(result$error)) {
+        return(make_row(hscp, type, list(error = simpleError("Word profile failed.")), position, skipped = TRUE))
+      }
+      progress(list(type = type, hscp = hscp, position = position, total = length(hscps), status = "running"))
+      collected <- result$result[[if (type == "sdc") "sdc_tables" else "data_tables"]]
+      if (!is.null(collected$error)) return(make_row(hscp, type, collected, position))
+      subdirectory <- if (type == "sdc") "SDC" else "background data"
+      suffix <- if (type == "sdc") " - HSCP Profile SDC highlight.xlsx" else " - HSCP Profile data.xlsx"
+      target <- fs::path(output_dir, subdirectory, paste0(gsub("[/\\\\]", "-", hscp), suffix))
+      written <- purrr::safely(write_hscp_workbook)(collected$result, target, type)
+      make_row(hscp, type, written, position)
+    })
+    list(word = word, workbooks = purrr::list_rbind(workbooks))
+  })
+  rows <- purrr::list_rbind(purrr::map(results, "word"))
+  workbook_rows <- purrr::list_rbind(purrr::map(results, "workbooks"),
+    ptype = tibble::tibble(hscp = character(), type = character(), status = character(),
+      output_path = character(), error = character()))
+  list(total = nrow(rows), succeeded = sum(rows$status == "succeeded"),
+    failed = sum(rows$status == "failed"), results = rows, workbook_results = workbook_rows,
+    workbook_failed = sum(workbook_rows$status == "failed"),
+    workbook_skipped = sum(workbook_rows$status == "skipped"))
+}
+
+report_build_outcome <- function(outcome) {
+  outputs <- bind_rows(
+    transmute(outcome$results, type = "Word", name = hscp, status, error),
+    transmute(
+      outcome$workbook_results,
+      type = if_else(type == "sdc", "SDC", "Background workbook"),
+      name = hscp,
+      status,
+      error
+    )
+  )
+
+  cli::cli_h1("Build outcome")
+  print(with(
+    outputs,
+    table(
+      type,
+      factor(status, levels = c("succeeded", "failed", "skipped")),
+      dnn = c("Output", "Status")
+    )
+  ))
+
+  failed <- filter(outputs, status != "succeeded")
+  if (nrow(failed) > 0L) {
+    purrr::pwalk(failed, \(type, name, status, error) {
+      cli::cli_alert_danger("{name} ({type}, {status}): {error}")
+    })
+    cli::cli_abort("Some requested outputs were not generated.")
+  }
+}
