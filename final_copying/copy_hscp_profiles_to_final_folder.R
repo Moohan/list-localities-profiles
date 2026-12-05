@@ -22,7 +22,7 @@ output_dir <- path(lp_path, "Profiles Output Apr26")
 final_dir <- path(lp_path, "Final Profiles", str_glue("{year} Final Profiles"))
 
 # Source in functions code
-source("Master RMarkdown Document & Render Code/Global Script.R")
+source("helper_scripts/global_script.R")
 
 # Get the HSCP list
 hscp_lookup <- read_in_localities() |>

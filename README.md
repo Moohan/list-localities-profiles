@@ -26,19 +26,17 @@ This is a fork of the main Localities Profiles repository [https://github.com/Pu
 
 Here are some important files and scripts to be aware of:
 
-- **`Master RMarkdown Document & Render Code/Global Script.R`**: This script loads the necessary packages and declares custom functions. It is sourced by most other scripts.
+- **`helper_scripts/global_script.R`**: This script loads the necessary packages and declares custom functions. It is sourced by most other scripts.
   
-- **`Master RMarkdown Document & Render Code/Locality Profiles Render Code.R`**: This script runs the analyses and generates the indicators, as well as creates the main profile and summary table outputs. It is the simplest and most effective way to produce the profiles.
+- **`build_profiles.R`**: This script runs the analyses and generates the indicators, as well as creates the main profile and summary table outputs. It is the simplest and most effective way to produce the profiles.
 
-- **`Master RMarkdown Document & Render Code/Locality_Profiles_Master_Markdown.Rmd`**: This is the primary RMarkdown file that contains all the content for the profiles, excluding the summary table, which is generated separately.
+- **`bookdown_rmd_files/_bookdown.yaml`**: This is the primary RMarkdown file that contains all the content for the profiles, excluding the summary table, which is generated separately.
 
   - Note that there are corresponding RMarkdown documents for each chapter. The contents of each 'testing markdown' should mirror the relevant content in the main RMarkdown file exactly. These documents, such as `Demographics/Demographics-Testing-Markdown.Rmd`, are useful for quickly testing changes to an individual chapter.
 
-- **`Summary Table/Summary-Table-Markdown.Rmd`**: This script generates the Summary Table, which is produced separately because it is in landscape orientation, while the rest of the profiles are in portrait orientation.
+- **`bookdown_rmd_files/summary_table.Rmd`**: This script generates the Summary Table, which is produced separately because it is in landscape orientation, while the rest of the profiles are in portrait orientation.
 
-- **`Master RMarkdown Document & Render Code/make_sdc_output.R`**: This script creates the Statistical Disclosure Control (SDC) Excel workbooks.
 
-- **`Master RMarkdown Document & Render Code/excel_output.R`**: This script generates the background data Excel workbooks.
 
 ## Contributors ✨
 
@@ -72,3 +70,7 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
 <!-- ALL-CONTRIBUTORS-LIST:END -->
 
 This project follows the [all-contributors](https://github.com/all-contributors/all-contributors) specification. Contributions of any kind welcome!
+
+### Build outputs
+
+Run `build_profiles.R` to create one HSCP Word profile per selected partnership, optionally with SDC and background-data workbooks. The build helper reports success or failure for each output. Historical stats-drive input folders are unchanged.
