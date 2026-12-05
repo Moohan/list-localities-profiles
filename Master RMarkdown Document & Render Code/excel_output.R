@@ -26,7 +26,8 @@ for (HSCP in hscp_list) {
 
   # demographics
   source("Demographics/1. Demographics - Population.R")
-  population_estimates <- pops |> filter(hscp2019name == HSCP, hscp_locality == "Partnership Total")
+  population_estimates <- pops |>
+    filter(hscp2019name == HSCP, hscp_locality == "Partnership Total")
   source("Demographics/2. Demographics - SIMD.R")
   # lifestyle & risk factors
   source("Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R")
@@ -56,32 +57,116 @@ for (HSCP in hscp_list) {
     "Minor_Injuries_Unit" = markers_miu,
     "Housing_Data" = house_dat1,
     "Housing_Council_Tax_Band" = house_dat2,
-    "Life_Expectancy" = filter(life_exp, area_name == HSCP, area_type == "HSCP"),
-    "Deaths_Aged_15_44" = filter(deaths_15_44, area_name == HSCP, area_type == "HSCP"),
+    "Life_Expectancy" = filter(
+      life_exp,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ),
+    "Deaths_Aged_15_44" = filter(
+      deaths_15_44,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ),
     "Long_Term_Conditions" = filter(ltc, hscp2019name == HSCP),
-    "Cancer_Registrations" = filter(cancer_reg, area_name == HSCP, area_type == "HSCP"),
-    "Early_Deaths_Cancer" = filter(early_deaths_cancer, area_name == HSCP, area_type == "HSCP"),
-    "Asthma_Hospitalisations" = filter(asthma_hosp, area_name == HSCP, area_type == "HSCP"),
-    "CHD_Hospitalisations" = filter(chd_hosp, area_name == HSCP, area_type == "HSCP"),
-    "COPD_Hospitalisations" = filter(copd_hosp, area_name == HSCP, area_type == "HSCP"),
-    "MH_Prescriptions" = filter(adp_presc, area_name == HSCP, area_type == "HSCP"),
-    "Alcohol_Admissions" = filter(alcohol_hosp, area_name == HSCP, area_type == "HSCP"),
-    "Alcohol_Deaths" = filter(alcohol_deaths, area_name == HSCP, area_type == "HSCP"),
-    "Drug_Admissions" = filter(drug_hosp, area_name == HSCP, area_type == "HSCP"),
-    "Bowel_Screening" = filter(bowel_screening, area_name == HSCP, area_type == "HSCP"),
-    "Emergency_Admissions" = filter(emergency_adm_areas, location == HSCP, area_type == "HSCP"),
-     "Emergency_Admissions_Age" = emergency_adm_age,
-    "Unscheduled_Bed_Days" = filter(bed_days_areas, location == HSCP, area_type == "HSCP"),
+    "Cancer_Registrations" = filter(
+      cancer_reg,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ),
+    "Early_Deaths_Cancer" = filter(
+      early_deaths_cancer,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ),
+    "Asthma_Hospitalisations" = filter(
+      asthma_hosp,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ),
+    "CHD_Hospitalisations" = filter(
+      chd_hosp,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ),
+    "COPD_Hospitalisations" = filter(
+      copd_hosp,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ),
+    "MH_Prescriptions" = filter(
+      adp_presc,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ),
+    "Alcohol_Admissions" = filter(
+      alcohol_hosp,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ),
+    "Alcohol_Deaths" = filter(
+      alcohol_deaths,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ),
+    "Drug_Admissions" = filter(
+      drug_hosp,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ),
+    "Bowel_Screening" = filter(
+      bowel_screening,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ),
+    "Emergency_Admissions" = filter(
+      emergency_adm_areas,
+      location == HSCP,
+      area_type == "HSCP"
+    ),
+    "Emergency_Admissions_Age" = emergency_adm_age,
+    "Unscheduled_Bed_Days" = filter(
+      bed_days_areas,
+      location == HSCP,
+      area_type == "HSCP"
+    ),
     "Unscheduled_Bed_Days_Age" = bed_days_age,
-    "AE_attendances" = filter(ae_att_areas, location == HSCP, area_type == "HSCP"),
+    "AE_attendances" = filter(
+      ae_att_areas,
+      location == HSCP,
+      area_type == "HSCP"
+    ),
     "AE_attendances_Age" = ae_att_age,
-    "Readmissions" = filter(readmissions_areas, location == HSCP, area_type == "HSCP"),
+    "Readmissions" = filter(
+      readmissions_areas,
+      location == HSCP,
+      area_type == "HSCP"
+    ),
     "Readmissions_Age" = readmissions_age,
-    "Delayed_Discharge" = filter(delayed_disch_areas, location == HSCP, area_type == "HSCP"),
-    "Fall_Admissions" = filter(falls_areas, location == HSCP, area_type == "HSCP"), # Need to add Scotland & HB to this
-    "Preventable_admission_PPA" = filter(ppa_areas, location == HSCP, area_type == "HSCP"), # Need to add Scotland & HB to this
-    "psych_admissions" = filter(psych_hosp, area_name == HSCP, area_type == "HSCP"), # Need to add Scotland & HB to this
-    "MH_bed_days" = filter(bed_days_mh_areas, location == HSCP, area_type == "HSCP"),
+    "Delayed_Discharge" = filter(
+      delayed_disch_areas,
+      location == HSCP,
+      area_type == "HSCP"
+    ),
+    "Fall_Admissions" = filter(
+      falls_areas,
+      location == HSCP,
+      area_type == "HSCP"
+    ), # Need to add Scotland & HB to this
+    "Preventable_admission_PPA" = filter(
+      ppa_areas,
+      location == HSCP,
+      area_type == "HSCP"
+    ), # Need to add Scotland & HB to this
+    "psych_admissions" = filter(
+      psych_hosp,
+      area_name == HSCP,
+      area_type == "HSCP"
+    ), # Need to add Scotland & HB to this
+    "MH_bed_days" = filter(
+      bed_days_mh_areas,
+      location == HSCP,
+      area_type == "HSCP"
+    ),
     "bed_days_mh_age" = bed_days_mh_age
   )
 
@@ -120,11 +205,19 @@ for (HSCP in hscp_list) {
   writeData(wb, sheet = "Index", x = index_data)
 
   # Save the workbook to a file
-  output_dir <- path(lp_path, "Master RMarkdown Document & Render Code", "Output", "background data")
+  output_dir <- path(
+    lp_path,
+    "Master RMarkdown Document & Render Code",
+    "Output",
+    "background data"
+  )
   dir_create(output_dir, recurse = TRUE)
   saveWorkbook(
     wb,
-    path(output_dir, paste0(gsub("[/\\\\]", "-", HSCP), " - HSCP Profile data.xlsx")),
+    path(
+      output_dir,
+      paste0(gsub("[/\\\\]", "-", HSCP), " - HSCP Profile data.xlsx")
+    ),
     overwrite = TRUE
   )
   rm(list = setdiff(ls(), loop_env))

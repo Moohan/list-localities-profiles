@@ -177,7 +177,11 @@ for (HSCP in hscp_list) {
   # **Write data to Excel file** ----
   # Save the processed data for all localities in the HSCP to an Excel file
   save_dataframes_to_excel(
-    dataframes = list(smr01_based_all[[HSCP]], smr01_age_all[[HSCP]], ltc_all[[HSCP]]),
+    dataframes = list(
+      smr01_based_all[[HSCP]],
+      smr01_age_all[[HSCP]],
+      ltc_all[[HSCP]]
+    ),
     sheet_names = c("SMR01_based", "SMR01_Age_Groups", "LTCs_Age_Groups"),
     file_path = path(
       output_dir,
