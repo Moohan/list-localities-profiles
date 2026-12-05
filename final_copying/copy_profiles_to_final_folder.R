@@ -17,7 +17,7 @@ lp_path <- path(
 )
 
 # Set paths for the existing / new locations of the profiles
-output_dir <- path(lp_path, "Profiles Output Apr26")
+output_dir <- path(lp_path, "Profiles Output")
 # The directory will be created automatically.
 final_dir <- path(
   lp_path,
@@ -34,7 +34,7 @@ locality_lookup <- read_in_localities() |>
 
 # Create a dataframe with some details about the files
 profile_lookup <- tibble(
-  path = dir_ls(path = output_dir, glob = "* - HSCP Profile.docx$"),
+  path = dir_ls(path = output_dir, glob = "* - HSCP Profile.docx"),
   file_name = path_file(path),
   hscp2019name = str_extract(
     string = file_name,
@@ -60,8 +60,4 @@ dir_create(unique(pull(profile_lookup, new_dir)), mode = "ug=rwx,o=rx")
 file_copy(
   path = pull(profile_lookup, path),
   new_path = pull(profile_lookup, new_path)
-)
-
-system(
-  "chgrp LIST_analytics '/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/Final Profiles/2026-April Final Profiles [update]/East Dunbartonshire' -R"
 )

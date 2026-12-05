@@ -334,7 +334,7 @@ all_markers <- bind_rows(
 ) |>
   select(name, latitude, longitude, type)
 
-rm(markers_care_home, markers_emergency_dep, markers_gp, markers_miu)
+# Keep service markers for the combined background-data workbook.
 
 service_map_2 <- ggmap(service_map_background) +
   geom_point(

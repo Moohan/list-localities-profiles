@@ -862,7 +862,8 @@ add_cover_page <- function(
 
 
 create_testing_chapter <- function(chapters_oi, hscp_oi, output_directory) {
-  source <- function(file, ...) base::source(file, local = parent.frame(), ...)
+  chapter_environment <- environment()
+  source <- function(file, ...) base::source(file, local = chapter_environment, ...)
   scotpho_time_trend_HSCP <- scotpho_time_trend_HSCP
   environment(scotpho_time_trend_HSCP) <- environment()
   scotpho_bar_chart_HSCP <- scotpho_bar_chart_HSCP
@@ -872,6 +873,7 @@ create_testing_chapter <- function(chapters_oi, hscp_oi, output_directory) {
   HSCP <- hscp_oi
 
   lookup <- read_in_localities()
+  HB <- unique(lookup$hb2019name[lookup$hscp2019name == HSCP])
 
   if ("summary_table.Rmd" %in% chapters_oi) {
     # Demographics ----
@@ -1261,6 +1263,8 @@ build_profiles <- function(
   common_environment$lookup <- lookup
   common_environment$output_dir <- output_dir
   common_environment$hscp_list <- hscps
+  old_cfg <- httr::set_config(httr::config(connecttimeout = 15, timeout = 90))
+  on.exit(httr::set_config(old_cfg, override = TRUE), add = TRUE)
   temp_root <- fs::file_temp(pattern = "lp-profile-build-")
   fs::dir_create(temp_root)
   on.exit(fs::dir_delete(temp_root), add = TRUE)
