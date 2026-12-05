@@ -54,7 +54,7 @@ drug_hosp <- readRDS(paste0(
   clean_scotpho_dat() %>%
   mutate(period_short = gsub("to", "-", substr(period, 1, 18), fixed = TRUE))
 
-check_missing_data_scotpho(drug_hosp)
+check_missing_data_scotpho_hscp(drug_hosp)
 
 
 # Alcohol-related hospital admissions
@@ -67,7 +67,7 @@ alcohol_hosp <- readRDS(paste0(
   clean_scotpho_dat() %>%
   mutate(period_short = substr(period, 1, 7))
 
-check_missing_data_scotpho(alcohol_hosp)
+check_missing_data_scotpho_hscp(alcohol_hosp)
 
 
 ## Alcohol-specific deaths
@@ -80,7 +80,7 @@ alcohol_deaths <- readRDS(paste0(
   clean_scotpho_dat() %>%
   mutate(period_short = gsub("to", "-", substr(period, 1, 12), fixed = TRUE))
 
-check_missing_data_scotpho(alcohol_deaths)
+check_missing_data_scotpho_hscp(alcohol_deaths)
 
 ## Bowel screening uptake
 bowel_screening <- readRDS(paste0(
@@ -92,7 +92,7 @@ bowel_screening <- readRDS(paste0(
   clean_scotpho_dat() %>%
   mutate(period_short = gsub("to", "-", substr(period, 1, 11), fixed = TRUE))
 
-check_missing_data_scotpho(bowel_screening)
+check_missing_data_scotpho_hscp(bowel_screening)
 
 ### check if there is any drug death data
 
