@@ -277,6 +277,8 @@ life_exp_table <- life_exp |>
   ) |>
   mutate(
     measure = round_half_up(measure, 1),
+    area_name = if_else(HSCP == HB & area_name == HSCP,
+      paste0(area_name, " (", area_type, ")"), area_name),
     area_type = ordered(
       area_type,
       levels = c("Locality", "HSCP", "Health board", "Scotland")
@@ -1127,7 +1129,6 @@ top5_ltc_table <- bind_cols(
 rm(
   ltc_colours,
   ltc_pops_total_loc,
-  loc.ltc.table,
   hscp.ltc.table,
   top5ltc_loc,
   top5ltc_scot

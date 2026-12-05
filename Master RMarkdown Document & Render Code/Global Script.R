@@ -542,6 +542,8 @@ scotpho_time_trend_HSCP <- function(
         area_type,
         levels = c("HSCP", "Health board", "Scotland")
       ),
+      area_name = if_else(HSCP == HB & area_name == HSCP,
+        paste0(area_name, " (", area_type, ")"), area_name),
       area_name = fct_reorder(
         as.factor(str_wrap(area_name, 23)),
         as.numeric(area_type)
@@ -616,6 +618,8 @@ scotpho_bar_chart <- function(data, chart_title, xaxis_title, locality) {
         area_type,
         levels = c("Locality", "HSCP", "Health board", "Scotland")
       ),
+      area_name = if_else(HSCP == HB & area_name == HSCP,
+        paste0(area_name, " (", area_type, ")"), area_name),
       area_name = fct_reorder(as.factor(str_wrap(area_name, 28)), measure)
     ) |>
     arrange(area_name)
@@ -669,6 +673,8 @@ scotpho_bar_chart_HSCP <- function(data, chart_title, xaxis_title, locality) {
         area_type,
         levels = c("Locality", "HSCP", "Health board", "Scotland")
       ),
+      area_name = if_else(HSCP == HB & area_name == HSCP,
+        paste0(area_name, " (", area_type, ")"), area_name),
       area_name = fct_reorder(as.factor(str_wrap(area_name, 28)), measure)
     ) |>
     arrange(area_name)
