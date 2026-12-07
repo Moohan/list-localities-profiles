@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   checks:
-    uses: Moohan/actions-phs/.github/workflows/phs_project_checks.yaml@579722b571b5e41066c3695e360df19bc8c6e707
+    uses: Moohan/actions-phs/.github/workflows/phs_project_checks.yaml@improve-syntax-diagnostics
     with:
       style: air
       lint_changed_files_only: true
