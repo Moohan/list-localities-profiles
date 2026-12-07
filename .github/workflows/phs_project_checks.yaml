@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   checks:
-    uses: Moohan/actions-phs/.github/workflows/phs_project_checks.yaml@improve-syntax-diagnostics
+    uses: Public-Health-Scotland/actions/.github/workflows/phs_project_checks.yaml@51a8945652998bd5f9d24bfe37f2395483b5582f
     with:
       style: air
       lint_changed_files_only: true
