@@ -28,7 +28,7 @@ Here are some important files and scripts to be aware of:
 
 - **`Master RMarkdown Document & Render Code/Global Script.R`**: Loads packages and defines shared functions, including `build_profiles()` and optional data workbook and SDC generation.
   
-- **`Build Profiles.R`**: Select HSCPs and set `create_sdc` and `create_data_workbook` (both `FALSE` by default). Word files go to `Profiles Output`, with optional Excel workbooks in its `SDC` and `background data` subdirectories. These require `openxlsx2` and `openxlsx`, respectively.
+- **`Build Profiles.R`**: Select HSCPs and set `create_sdc` and `create_data_workbook` (both `FALSE` by default). Word files go to `Profiles Output`, with optional Excel workbooks in its `SDC` and `background data` subdirectories. Both workbooks require `openxlsx2` (version 1.23 or later).
 
 - **`Master RMarkdown Document & Render Code/Locality Profiles Render Code.R`**: This script runs the analyses and generates the indicators, as well as creates the main profile and summary table outputs. It is the simplest and most effective way to produce the profiles.
 
