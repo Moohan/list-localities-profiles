@@ -1178,7 +1178,9 @@ write_hscp_workbook <- function(tables, output_path, type) {
     !requireNamespace("openxlsx2", quietly = TRUE) ||
       utils::packageVersion("openxlsx2") < "1.23"
   ) {
-    cli::cli_abort("Writing an optional Excel workbook requires openxlsx2 1.23 or later.")
+    cli::cli_abort(
+      "Writing an optional Excel workbook requires openxlsx2 1.23 or later."
+    )
   }
 
   fs::dir_create(fs::path_dir(output_path), mode = "u=rwx,g=rwx,o=rx")
