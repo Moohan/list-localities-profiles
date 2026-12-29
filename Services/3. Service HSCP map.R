@@ -462,5 +462,3 @@ rm(
   shapefiles_dir,
   shp_hscp
 )
-
-gc()

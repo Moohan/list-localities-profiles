@@ -213,4 +213,3 @@ rm(
   prac,
   services_file_names
 )
-gc()
