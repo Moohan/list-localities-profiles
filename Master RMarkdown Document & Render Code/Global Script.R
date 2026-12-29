@@ -1174,26 +1174,6 @@ collect_sdc_workbook_tables <- function(locality_environment) {
 
 # Stage the workbook beside its destination so failures leave the previous file intact.
 write_hscp_workbook <- function(tables, output_path, type) {
-  if (
-    !requireNamespace("openxlsx2", quietly = TRUE) ||
-      utils::packageVersion("openxlsx2") < "1.23"
-  ) {
-    cli::cli_abort(
-      "Writing an optional Excel workbook requires openxlsx2 1.23 or later."
-    )
-  }
-  if (
-    !requireNamespace("phstemplates", quietly = TRUE) ||
-      utils::packageVersion("phstemplates") < "1.3.1"
-  ) {
-    cli::cli_abort(
-      paste(
-        "Applying sensitivity labels to in-memory workbooks requires",
-        "phstemplates 1.3.1 or later."
-      )
-    )
-  }
-
   fs::dir_create(fs::path_dir(output_path), mode = "u=rwx,g=rwx,o=rx")
   staged_dir <- tempfile(
     pattern = ".lp-workbook-",
