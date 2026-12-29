@@ -1,0 +1,9 @@
+---
+title: 'CI diagnostic fixture'
+---
+
+value <- )
+
+```{r}
+value <- )
+```
