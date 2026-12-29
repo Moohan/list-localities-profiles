@@ -1182,6 +1182,17 @@ write_hscp_workbook <- function(tables, output_path, type) {
       "Writing an optional Excel workbook requires openxlsx2 1.23 or later."
     )
   }
+  if (
+    !requireNamespace("phstemplates", quietly = TRUE) ||
+      utils::packageVersion("phstemplates") < "1.3.1"
+  ) {
+    cli::cli_abort(
+      paste(
+        "Applying sensitivity labels to in-memory workbooks requires",
+        "phstemplates 1.3.1 or later."
+      )
+    )
+  }
 
   fs::dir_create(fs::path_dir(output_path), mode = "u=rwx,g=rwx,o=rx")
   staged_dir <- tempfile(
@@ -1220,6 +1231,10 @@ write_hscp_workbook <- function(tables, output_path, type) {
     }
   }
 
+  wb <- phstemplates::apply_sensitivity_label(
+    wb,
+    "OFFICIAL_SENSITIVE_VMO"
+  )
   openxlsx2::wb_save(wb, file = staged_path, overwrite = TRUE)
   if (
     !file.exists(staged_path) ||
@@ -1228,8 +1243,6 @@ write_hscp_workbook <- function(tables, output_path, type) {
   ) {
     stop("Could not save workbook: ", output_path, call. = FALSE)
   }
-
-  phstemplates::apply_sensitivity_label(staged_path, "OFFICIAL_SENSITIVE_VMO")
   fs::file_chown(staged_path, group_id = "LIST_analytics")
   if (!file.rename(staged_path, output_path)) {
     stop(
