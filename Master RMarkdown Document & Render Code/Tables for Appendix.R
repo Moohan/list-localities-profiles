@@ -42,7 +42,8 @@ dates_extract <- read_excel(
   # Set the headings
   col_names = c("Section", "Indicator", "Date of data extraction"),
   # Set the col types (also parse the dates)
-  col_types = c("text", "text", "date")
+  col_types = c("text", "text", "date"),
+  na = c("", "N/A (Pulls latest version when ran)")
 ) |>
   replace_na(list("Date of data extraction" = Sys.Date())) |>
   mutate(
