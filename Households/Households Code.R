@@ -62,8 +62,8 @@ house_raw_dat <- map(
   list_rbind()
 
 # Global Script Function to read in Localities Lookup
-lookup <- read_in_localities(dz_level = TRUE) %>%
-  select(datazone2011, hscp_locality) %>%
+lookup <- read_in_localities(dz_level = TRUE) |>
+  select(datazone2011, hscp_locality) |>
   filter(hscp_locality == LOCALITY)
 
 
@@ -71,8 +71,8 @@ lookup <- read_in_localities(dz_level = TRUE) %>%
 house_dat <- filter(house_raw_dat, data_zone_code %in% lookup[["datazone2011"]])
 
 # aggregate data
-house_dat1 <- house_dat %>%
-  group_by(year) %>%
+house_dat1 <- house_dat |>
+  group_by(year) |>
   summarise(
     total_dwellings = sum(total_number_of_dwellings),
     occupied_dwellings = sum(occupied_dwellings),
@@ -80,8 +80,8 @@ house_dat1 <- house_dat %>%
     second_homes = sum(second_homes),
     tax_exempt = sum(occupied_dwellings_exempt_from_paying_council_tax),
     tax_discount = sum(dwellings_with_a_single_adult_council_tax_discount)
-  ) %>%
-  ungroup() %>%
+  ) |>
+  ungroup() |>
   mutate(across(3:7, list(perc = ~ 100 * .x / total_dwellings)))
 
 
@@ -157,7 +157,7 @@ houses_ts <- ggplot(house_dat1, aes(x = year, y = total_dwellings, group = 1)) +
 
 
 # Table
-house_table <- house_dat1 %>%
+house_table <- house_dat1 |>
   select(
     year,
     total_dwellings,
@@ -166,7 +166,7 @@ house_table <- house_dat1 %>%
     tax_discount,
     tax_exempt,
     second_homes
-  ) %>%
+  ) |>
   mutate(across(2:7, ~ format(.x, big.mark = ",")))
 
 
@@ -180,20 +180,20 @@ house_raw_dat2 <- read_excel(
   paste0(lp_path, "Households/", "Data ", ext_year, "/council_tax.xlsx"),
   sheet = as.character(max_year_housing),
   skip = 4
-) %>%
+) |>
   clean_names()
 
 # Filter and aggregate
-house_dat2 <- house_raw_dat2 %>%
-  filter(data_zone_code %in% lookup$datazone2011) %>%
-  select(5:14) %>%
+house_dat2 <- house_raw_dat2 |>
+  filter(data_zone_code %in% lookup$datazone2011) |>
+  select(5:14) |>
   summarise(across(everything(), sum))
 
 
 ## 3b) Plots & tables ----
 
-ctb <- house_dat2 %>%
-  select(matches("council_tax_band_[a-h]")) %>%
+ctb <- house_dat2 |>
+  select(matches("council_tax_band_[a-h]")) |>
   pivot_longer(cols = everything(), names_to = "variable")
 
 variable <- ctb[["variable"]]
@@ -209,7 +209,7 @@ pal_ctb <- phsstyles::phs_colours(c(
   "phs-purple"
 ))
 
-ctb_plot <- ctb %>%
+ctb_plot <- ctb |>
   ggplot(aes(
     x = value,
     y = 1,
@@ -238,13 +238,13 @@ ctb_plot <- ctb %>%
     legend.box.background = element_rect(colour = "black")
   )
 
-ctb_table <- ctb %>%
+ctb_table <- ctb |>
   mutate(
     percent = paste0(format_number_for_text(100 * value / sum(value)), "%")
-  ) %>%
-  select(-value) %>%
-  pivot_wider(names_from = variable, values_from = percent) %>%
-  mutate(`Tax Band` = "Percent of households") %>%
+  ) |>
+  select(-value) |>
+  pivot_wider(names_from = variable, values_from = percent) |>
+  mutate(`Tax Band` = "Percent of households") |>
   select(
     `Tax Band`,
     A = council_tax_band_a,
@@ -291,9 +291,9 @@ lookup2 <- read_in_localities(dz_level = FALSE)
 HSCP <- as.character(filter(lookup2, hscp_locality == LOCALITY)$hscp2019name)
 
 # Determine other localities based on LOCALITY object
-other_locs <- lookup2 %>%
-  select(hscp_locality, hscp2019name) %>%
-  filter(hscp2019name == HSCP, hscp_locality != LOCALITY) %>%
+other_locs <- lookup2 |>
+  select(hscp_locality, hscp2019name) |>
+  filter(hscp2019name == HSCP, hscp_locality != LOCALITY) |>
   arrange(hscp_locality)
 
 # Find number of locs per partnership
@@ -305,41 +305,41 @@ rm(lookup2)
 # 1. Other localities
 
 # Global Script Function to read in Localities Lookup
-other_locs_dz <- read_in_localities(dz_level = TRUE) %>%
-  arrange() %>%
-  select(datazone2011, hscp_locality) %>%
+other_locs_dz <- read_in_localities(dz_level = TRUE) |>
+  arrange() |>
+  select(datazone2011, hscp_locality) |>
   inner_join(other_locs, by = c("hscp_locality" = "hscp_locality"))
 
-house_dat_otherlocs <- house_raw_dat %>%
-  inner_join(other_locs_dz, by = c("data_zone_code" = "datazone2011")) %>%
-  filter(year == max(year)) %>%
-  group_by(hscp_locality) %>%
+house_dat_otherlocs <- house_raw_dat |>
+  inner_join(other_locs_dz, by = c("data_zone_code" = "datazone2011")) |>
+  filter(year == max(year)) |>
+  group_by(hscp_locality) |>
   summarise(
     total_dwellings = sum(total_number_of_dwellings),
     tax_discount = sum(dwellings_with_a_single_adult_council_tax_discount)
-  ) %>%
-  ungroup() %>%
+  ) |>
+  ungroup() |>
   mutate(
     tax_discount_perc = round_half_up(tax_discount / total_dwellings * 100, 1)
   )
 
-other_locs_n_houses <- house_dat_otherlocs %>%
+other_locs_n_houses <- house_dat_otherlocs |>
   mutate(
     tot_dwellings_chr = formatC(total_dwellings, format = "d", big.mark = ",")
-  ) %>%
-  arrange(hscp_locality) %>%
-  select(hscp_locality, tot_dwellings_chr) %>%
+  ) |>
+  arrange(hscp_locality) |>
+  select(hscp_locality, tot_dwellings_chr) |>
   pivot_wider(names_from = hscp_locality, values_from = tot_dwellings_chr)
 
-other_locs_perc_discount <- house_dat_otherlocs %>%
-  select(hscp_locality, tax_discount_perc) %>%
-  arrange(hscp_locality) %>%
+other_locs_perc_discount <- house_dat_otherlocs |>
+  select(hscp_locality, tax_discount_perc) |>
+  arrange(hscp_locality) |>
   pivot_wider(names_from = hscp_locality, values_from = tax_discount_perc)
 
 
-house_dat2_otherlocs <- house_raw_dat2 %>%
-  inner_join(other_locs_dz, by = c("data_zone_code" = "datazone2011")) %>%
-  group_by(hscp_locality) %>%
+house_dat2_otherlocs <- house_raw_dat2 |>
+  inner_join(other_locs_dz, by = c("data_zone_code" = "datazone2011")) |>
+  group_by(hscp_locality) |>
   summarise(
     total_number_of_dwellings = sum(total_number_of_dwellings),
     band_a = sum(council_tax_band_a),
@@ -348,7 +348,7 @@ house_dat2_otherlocs <- house_raw_dat2 %>%
     band_f = sum(council_tax_band_f),
     band_g = sum(council_tax_band_g),
     band_h = sum(council_tax_band_h)
-  ) %>%
+  ) |>
   mutate(
     perc_houses_AC = round_half_up(
       (band_a + band_b + band_c) / total_number_of_dwellings * 100,
@@ -360,14 +360,14 @@ house_dat2_otherlocs <- house_raw_dat2 %>%
     )
   )
 
-other_locs_perc_housesAC <- house_dat2_otherlocs %>%
-  arrange(hscp_locality) %>%
-  select(hscp_locality, perc_houses_AC) %>%
+other_locs_perc_housesAC <- house_dat2_otherlocs |>
+  arrange(hscp_locality) |>
+  select(hscp_locality, perc_houses_AC) |>
   pivot_wider(names_from = hscp_locality, values_from = perc_houses_AC)
 
-other_locs_perc_housesFH <- house_dat2_otherlocs %>%
-  arrange(hscp_locality) %>%
-  select(hscp_locality, perc_houses_FH) %>%
+other_locs_perc_housesFH <- house_dat2_otherlocs |>
+  arrange(hscp_locality) |>
+  select(hscp_locality, perc_houses_FH) |>
   pivot_wider(names_from = hscp_locality, values_from = perc_houses_FH)
 
 rm(house_dat2_otherlocs, house_dat_otherlocs, other_locs_dz)
@@ -376,29 +376,29 @@ rm(house_dat2_otherlocs, house_dat_otherlocs, other_locs_dz)
 # 2. HSCP
 
 # Global Script Function to read in Localities Lookup
-hscp_dz <- read_in_localities(dz_level = TRUE) %>%
-  select(datazone2011, hscp2019name) %>%
+hscp_dz <- read_in_localities(dz_level = TRUE) |>
+  select(datazone2011, hscp2019name) |>
   filter(hscp2019name == HSCP)
 
 
-house_dat_hscp <- house_raw_dat %>%
-  inner_join(hscp_dz, by = c("data_zone_code" = "datazone2011")) %>%
-  filter(year == max(year)) %>%
-  group_by(year) %>%
+house_dat_hscp <- house_raw_dat |>
+  inner_join(hscp_dz, by = c("data_zone_code" = "datazone2011")) |>
+  filter(year == max(year)) |>
+  group_by(year) |>
   summarise(
     total_dwellings = sum(total_number_of_dwellings),
     tax_discount = sum(dwellings_with_a_single_adult_council_tax_discount)
-  ) %>%
-  ungroup() %>%
+  ) |>
+  ungroup() |>
   mutate(perc_discount = round_half_up(tax_discount / total_dwellings * 100, 1))
 
 hscp_n_houses <- format_number_for_text(house_dat_hscp$total_dwellings)
 hscp_perc_discount <- house_dat_hscp$perc_discount
 
 
-house_dat2_hscp <- house_raw_dat2 %>%
-  inner_join(hscp_dz, by = c("data_zone_code" = "datazone2011")) %>%
-  group_by(hscp2019name) %>%
+house_dat2_hscp <- house_raw_dat2 |>
+  inner_join(hscp_dz, by = c("data_zone_code" = "datazone2011")) |>
+  group_by(hscp2019name) |>
   summarise(
     total_dwellings = sum(total_number_of_dwellings),
     band_a = sum(council_tax_band_a),
@@ -407,8 +407,8 @@ house_dat2_hscp <- house_raw_dat2 %>%
     band_f = sum(council_tax_band_f),
     band_g = sum(council_tax_band_g),
     band_h = sum(council_tax_band_h)
-  ) %>%
-  ungroup() %>%
+  ) |>
+  ungroup() |>
   mutate(
     perc_houses_AC = round_half_up(
       (band_a + band_b + band_c) / total_dwellings * 100,
