@@ -43,16 +43,18 @@ localities <- read_in_localities()
 ########################## SECTION 2: MSG Data ###############################
 
 # Read in MSG data
-msg_emerg_adm_raw <- read_parquet(paste0(
-  "/conf/LIST_analytics/MSG/",
+msg_emerg_adm_raw <- read_parquet(path(
+  "/conf/LIST_analytics/MSG",
   latest_msg_folder,
-  "/Breakdowns/1a-Admissions-breakdown.parquet"
+  "Breakdowns",
+  "1a-Admissions-breakdown.parquet"
 ))
 
-msg_beddays_raw <- read_parquet(paste0(
-  "/conf/LIST_analytics/MSG/",
+msg_beddays_raw <- read_parquet(path(
+  "/conf/LIST_analytics/MSG",
   latest_msg_folder,
-  "/Breakdowns/2a-Acute-Beddays-breakdown.parquet"
+  "Breakdowns",
+  "2a-Acute-Beddays-breakdown.parquet"
 ))
 
 
@@ -70,22 +72,25 @@ msg_beddays_raw <- rbind(
   msg_beddays_raw1819
 )
 
-msg_ae_raw <- read_parquet(paste0(
-  "/conf/LIST_analytics/MSG/",
+msg_ae_raw <- read_parquet(path(
+  "/conf/LIST_analytics/MSG",
   latest_msg_folder,
-  "/Breakdowns/3-A&E-Breakdowns.parquet"
+  "Breakdowns",
+  "3-A&E-Breakdowns.parquet"
 ))
 
-msg_dd_raw <- read_parquet(paste0(
-  "/conf/LIST_analytics/MSG/",
+msg_dd_raw <- read_parquet(path(
+  "/conf/LIST_analytics/MSG",
   latest_msg_folder,
-  "/Breakdowns/4-Delayed-Discharge-Breakdowns.parquet"
+  "Breakdowns",
+  "4-Delayed-Discharge-Breakdowns.parquet"
 ))
 
-msg_mh_beddays_raw <- read_parquet(paste0(
-  "/conf/LIST_analytics/MSG/",
+msg_mh_beddays_raw <- read_parquet(path(
+  "/conf/LIST_analytics/MSG",
   latest_msg_folder,
-  "/Breakdowns/2c-MH-Beddays-breakdown.parquet"
+  "Breakdowns",
+  "2c-MH-Beddays-breakdown.parquet"
 ))
 
 msg_mh_beddays_raw1718 <- read_parquet(
@@ -107,7 +112,7 @@ msg_mh_beddays_raw <- rbind(
 # _________________________________________________________________________
 
 msg_emergency_adm <- msg_emerg_adm_raw %>%
-  filter(area_treated == 'All' & simd_quintile == 'All') |>
+  filter(area_treated == "All", simd_quintile == "All") |>
   mutate(age_group = age_group_1(age_group)) %>%
   mutate(financial_year = phsmethods::extract_fin_year(month)) %>%
   mutate(hscp_locality = gsub("&", "and", locality, fixed = TRUE)) %>%
@@ -122,7 +127,7 @@ msg_emergency_adm <- msg_emerg_adm_raw %>%
 # _________________________________________________________________________
 
 msg_bed_days <- msg_beddays_raw %>%
-  filter(area_treated == 'All' & simd_quintile == 'All') |>
+  filter(area_treated == "All", simd_quintile == "All") |>
   mutate(age_group = age_group_1(age_group)) %>%
   mutate(financial_year = phsmethods::extract_fin_year(month)) %>%
   mutate(hscp_locality = gsub("&", "and", locality, fixed = TRUE)) %>%
@@ -137,7 +142,7 @@ msg_bed_days <- msg_beddays_raw %>%
 # _________________________________________________________________________
 
 msg_bed_days_mh <- msg_mh_beddays_raw %>%
-  filter(area_treated == 'All' & simd_quintile == 'All') |>
+  filter(area_treated == "All", simd_quintile == "All") |>
   mutate(age_group = age_group_1(age_group)) %>%
   mutate(financial_year = phsmethods::extract_fin_year(month)) %>%
   mutate(hscp_locality = gsub("&", "and", locality, fixed = TRUE)) %>%
@@ -152,7 +157,7 @@ msg_bed_days_mh <- msg_mh_beddays_raw %>%
 # _________________________________________________________________________
 
 msg_ae <- msg_ae_raw %>%
-  filter(area_treated == 'All' & simd_quintile == 'All') |>
+  filter(area_treated == "All", simd_quintile == "All") |>
   mutate(age_group = age_group_1(age_group)) %>%
   mutate(financial_year = phsmethods::extract_fin_year(month)) %>%
   mutate(hscp_locality = gsub("&", "and", locality, fixed = TRUE)) %>%

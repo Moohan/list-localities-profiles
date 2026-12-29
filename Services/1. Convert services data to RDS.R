@@ -40,7 +40,7 @@ filt_and_save <- function(file_name) {
     ".csv"
   ))
 
-  return(raw_data)
+  raw_data
 }
 
 # Extract all file names that have .csv within the services data folder (at any folder level)
