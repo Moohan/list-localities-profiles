@@ -145,6 +145,7 @@ pop_breakdown <- pops %>%
   pivot_longer(
     cols = -sex,
     names_to = "variable",
+    names_transform = list(variable = forcats::as_factor),
     cols_vary = "slowest"
   ) %>%
   mutate(
