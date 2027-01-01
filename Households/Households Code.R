@@ -19,7 +19,6 @@
 
 # load in required packages
 library(readxl)
-library(reshape2)
 
 # Update Data Year (this is the maximum year available for both housing data sets from NRS)
 max_year_housing <- 2024
